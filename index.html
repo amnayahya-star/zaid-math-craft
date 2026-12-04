@@ -10,7 +10,7 @@
   <title>مغامرة بلوكات الضرب 3D | عالم ماينكرافت</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Vazirmatn:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -19,53 +19,62 @@
     <section id="screen-title" class="screen active">
       <div class="title-bg-grid"></div>
       <div class="title-card mc-panel">
-        <div class="title-badge">عالم مغامرات ماينكرافت 3D — جدول الضرب</div>
+        <!-- Kid-Friendly 4-Language Selector -->
+        <div class="lang-picker-bar" id="title-lang-picker" dir="ltr">
+          <button type="button" class="lang-pill active" data-lang="ar">🇮🇶 العربية</button>
+          <button type="button" class="lang-pill" data-lang="fa">🇮🇷 فارسی</button>
+          <button type="button" class="lang-pill" data-lang="en">🇬🇧 English</button>
+          <button type="button" class="lang-pill" data-lang="fr">🇫🇷 Français</button>
+        </div>
+
+        <div class="title-badge" data-i18n="title_badge">عالم مغامرات ماينكرافت 3D — جدول الضرب</div>
         <h1 class="game-logo">
-          <span class="logo-top">مغامرة بلوكات</span>
-          <span class="logo-bottom">الضرب</span>
+          <span class="logo-top" data-i18n="logo_top">مغامرة بلوكات</span>
+          <span class="logo-bottom" data-i18n="logo_bottom">الضرب</span>
         </h1>
-        <p class="title-subtitle">استكشف العوالم، قاتل الوحوش، طوّر سيفك، واصطحب ذئبك الأليف!</p>
+        <p class="title-subtitle" data-i18n="title_subtitle">استكشف العوالم، قاتل الوحوش، طوّر سيفك، وابنِ بيتك 3D مع مرافقيك!</p>
 
         <div class="hero-setup-row">
           <div class="hero-preview-box">
             <canvas id="preview-hero-canvas" width="96" height="96"></canvas>
-            <div class="skin-picker" id="skin-picker" aria-label="اختر شكل البطل"></div>
+            <div class="skin-picker" id="skin-picker" aria-label="Skin"></div>
           </div>
 
           <div class="hero-form">
-            <label for="hero-name-input" class="mc-label">اكتب اسم البطل:</label>
+            <label for="hero-name-input" class="mc-label" data-i18n="hero_name_label">اكتب اسم البطل:</label>
             <input
               id="hero-name-input"
               class="mc-input"
               type="text"
               maxlength="16"
               placeholder="مثلاً: زيد"
+              data-i18n-placeholder="hero_name_placeholder"
               autocomplete="off"
             />
 
             <div class="timer-select-group">
-              <span class="mc-label">سرعة المؤقت في القتال:</span>
+              <span class="mc-label" data-i18n="timer_speed_label">سرعة المؤقت في القتال:</span>
               <div class="timer-pills" id="timer-pills">
-                <button type="button" class="mc-pill" data-sec="20">سهل (20ث)</button>
-                <button type="button" class="mc-pill active" data-sec="15">عادي (15ث)</button>
-                <button type="button" class="mc-pill" data-sec="10">سريع (10ث)</button>
+                <button type="button" class="mc-pill" data-sec="20" data-i18n="timer_easy">سهل (20ث)</button>
+                <button type="button" class="mc-pill active" data-sec="15" data-i18n="timer_normal">عادي (15ث)</button>
+                <button type="button" class="mc-pill" data-sec="10" data-i18n="timer_fast">سريع (10ث)</button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="title-actions">
-          <button id="btn-start-adventure" class="mc-btn mc-btn-emerald mc-btn-lg">
+          <button id="btn-start-adventure" class="mc-btn mc-btn-emerald mc-btn-lg" data-i18n="btn_start">
             ابدأ المغامرة!
           </button>
           <button id="btn-continue-adventure" class="mc-btn mc-btn-diamond mc-btn-lg hidden">
-            متابعة مغامرة <span id="saved-hero-name"></span>
+            <span id="saved-hero-name"></span>
           </button>
         </div>
 
         <div class="title-footer-row">
-          <button id="btn-title-sound" class="mc-btn mc-btn-stone mc-btn-sm">الصوت: شغّال</button>
-          <button id="btn-new-save" class="mc-btn mc-btn-danger mc-btn-sm hidden">بدء حفظ جديد</button>
+          <button id="btn-title-sound" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="sound_on">الصوت: شغّال</button>
+          <button id="btn-new-save" class="mc-btn mc-btn-danger mc-btn-sm hidden" data-i18n="btn_new_save">بدء حفظ جديد</button>
         </div>
       </div>
     </section>
@@ -106,12 +115,13 @@
           </div>
 
           <div class="hud-menu-btns">
-            <button id="btn-open-builder" class="mc-icon-btn mc-icon-btn-home" title="جزيرة البناء (بيتي)">🏠 <span>بيتي</span></button>
-            <button id="btn-open-map" class="mc-icon-btn" title="خريطة العوالم والتدريب">🗺️ <span>العوالم</span></button>
-            <button id="btn-open-shop" class="mc-icon-btn" title="متجر الحداد">⚒️ <span>المتجر</span></button>
-            <button id="btn-open-report" class="mc-icon-btn" title="التقدم والإنجازات">📊 <span>التقدم</span></button>
-            <button id="btn-toggle-music" class="mc-icon-btn icon-only" title="الموسيقى الخلفية">🎵</button>
-            <button id="btn-toggle-sound" class="mc-icon-btn icon-only" title="الصوت">🔊</button>
+            <button id="btn-open-builder" class="mc-icon-btn mc-icon-btn-home">🏠 <span data-i18n="hud_home">بيتي</span></button>
+            <button id="btn-open-map" class="mc-icon-btn">🗺️ <span data-i18n="hud_worlds">العوالم</span></button>
+            <button id="btn-open-shop" class="mc-icon-btn">⚒️ <span data-i18n="hud_shop">المتجر</span></button>
+            <button id="btn-open-report" class="mc-icon-btn">📊 <span data-i18n="hud_progress">التقدم</span></button>
+            <button id="btn-cycle-lang" class="mc-icon-btn icon-only" title="Language / اللغة / زبان / Langue" dir="ltr">🇮🇶 AR</button>
+            <button id="btn-toggle-music" class="mc-icon-btn icon-only">🎵</button>
+            <button id="btn-toggle-sound" class="mc-icon-btn icon-only">🔊</button>
           </div>
         </div>
       </header>
@@ -148,14 +158,14 @@
           </div>
         </div>
         <div class="touch-actions-zone">
-          <button id="touch-btn-jump" class="touch-jump-btn">⬆️ قفز</button>
-          <button id="touch-btn-interact" class="touch-action-btn">تفاعل / قتال</button>
+          <button id="touch-btn-jump" class="touch-jump-btn" data-i18n="touch_jump">⬆️ قفز</button>
+          <button id="touch-btn-interact" class="touch-action-btn" data-i18n="touch_interact">تفاعل / قتال</button>
         </div>
       </div>
 
       <!-- Desktop controls hint -->
-      <div class="desktop-hint" id="desktop-hint">
-        الحركة: الأسهم أو <span dir="ltr">WASD</span> • القفز: <span dir="ltr">Space</span> • التفاعل: <span dir="ltr">E / Enter</span> • تدوير الكاميرا: <span dir="ltr">Q / R</span>
+      <div class="desktop-hint" id="desktop-hint" data-i18n="desktop_hint">
+        الحركة: الأسهم أو WASD • القفز: Space • التفاعل: E / Enter • تدوير الكاميرا: Q / R
       </div>
 
       <!-- Classic Minecraft Green XP Level Bar -->
@@ -255,9 +265,9 @@
             🐺 مساعدة الذئب (يحذف خيارين)
           </button>
           <button id="btn-use-potion" class="mc-btn mc-btn-ruby mc-btn-sm">
-            🧪 جرعة صحة (<span id="battle-potion-count" dir="ltr">0</span>)
+            <span data-i18n="battle_potion">🧪 جرعة صحة</span> (<span id="battle-potion-count" dir="ltr">0</span>)
           </button>
-          <button id="btn-flee-battle" class="mc-btn mc-btn-stone mc-btn-sm">
+          <button id="btn-flee-battle" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="battle_flee">
             انسحاب
           </button>
         </div>
@@ -268,28 +278,28 @@
     <div id="modal-map" class="modal-overlay hidden">
       <div class="modal-card mc-panel modal-wide">
         <div class="modal-header">
-          <h2>🗺️ خريطة العوالم وساحة التدريب</h2>
+          <h2 data-i18n="map_title">🗺️ خريطة العوالم وساحة التدريب</h2>
           <button class="mc-close-btn" data-close="modal-map">✕</button>
         </div>
 
         <div class="modal-tabs">
-          <button class="mc-tab active" data-tab="tab-biomes">🌍 عوالم المغامرة (1 – 10)</button>
-          <button class="mc-tab" data-tab="tab-practice">🎯 ساحة تدريب جدول معيّن</button>
+          <button class="mc-tab active" data-tab="tab-biomes" data-i18n="tab_biomes">🌍 عوالم المغامرة (1 – 10)</button>
+          <button class="mc-tab" data-tab="tab-practice" data-i18n="tab_practice">🎯 ساحة تدريب جدول معيّن</button>
         </div>
 
         <div id="tab-biomes" class="tab-panel active">
-          <p class="modal-hint">كل عالم يغطي جدولين مع وحوش وكنوز وزعيم قوي. يمكنك التنقل بين العوالم المفتوحة أو فتح أي عالم للتدريب!</p>
+          <p class="modal-hint" data-i18n="map_hint">كل عالم يغطي جدولين مع وحوش وكنوز وزعيم قوي. يمكنك التنقل بين العوالم المفتوحة!</p>
           <div class="biomes-grid" id="biomes-grid"></div>
         </div>
 
         <div id="tab-practice" class="tab-panel hidden">
-          <p class="modal-hint">اختر جدولاً واحداً أو أكثر لتخوض جولة تدريب سريعة (5 أسئلة) وتكسب زمرد وألماس!</p>
+          <p class="modal-hint" data-i18n="practice_hint">اختر جدولاً واحداً أو أكثر لتخوض جولة تدريب سريعة (5 أسئلة) وتكسب زمرد وألماس!</p>
           <div class="practice-tables-grid" id="practice-tables-grid"></div>
           <div class="practice-actions">
-            <button id="btn-start-practice" class="mc-btn mc-btn-emerald mc-btn-lg">
+            <button id="btn-start-practice" class="mc-btn mc-btn-emerald mc-btn-lg" data-i18n="btn_start_practice">
               ابدأ جولة التدريب!
             </button>
-            <button id="btn-practice-weak" class="mc-btn mc-btn-gold">
+            <button id="btn-practice-weak" class="mc-btn mc-btn-gold" data-i18n="btn_practice_weak">
               تدرّب على أصعب الأسئلة عندي
             </button>
           </div>
@@ -301,7 +311,7 @@
     <div id="modal-shop" class="modal-overlay hidden">
       <div class="modal-card mc-panel modal-wide">
         <div class="modal-header">
-          <h2>⚒️ متجر الحداد والقروي</h2>
+          <h2 data-i18n="shop_title">⚒️ متجر الحداد والقروي</h2>
           <div class="shop-balances">
             <span class="shop-bal emerald"><span class="res-icon res-emerald"></span> <b id="shop-emeralds" dir="ltr">0</b></span>
             <span class="shop-bal diamond"><span class="res-icon res-diamond"></span> <b id="shop-diamonds" dir="ltr">0</b></span>
@@ -310,10 +320,10 @@
         </div>
 
         <div class="modal-tabs">
-          <button class="mc-tab active" data-tab="shop-swords">⚔️ السيوف</button>
-          <button class="mc-tab" data-tab="shop-armor">🛡️ الدروع</button>
-          <button class="mc-tab" data-tab="shop-pets">🥚 بيض المرافقين</button>
-          <button class="mc-tab" data-tab="shop-wolf">🐺 الذئب والجرعات</button>
+          <button class="mc-tab active" data-tab="shop-swords" data-i18n="tab_swords">⚔️ السيوف</button>
+          <button class="mc-tab" data-tab="shop-armor" data-i18n="tab_armor">🛡️ الدروع</button>
+          <button class="mc-tab" data-tab="shop-pets" data-i18n="tab_pets">🥚 بيض المرافقين</button>
+          <button class="mc-tab" data-tab="shop-wolf" data-i18n="tab_wolf">🐺 الذئب والجرعات</button>
         </div>
 
         <div id="shop-swords" class="tab-panel active"><div class="shop-grid" id="shop-swords-grid"></div></div>
@@ -327,41 +337,47 @@
     <div id="modal-report" class="modal-overlay hidden">
       <div class="modal-card mc-panel modal-wide">
         <div class="modal-header">
-          <h2>📊 تقرير التقدم والإنجازات</h2>
+          <h2 data-i18n="report_title">📊 تقرير التقدم والإنجازات</h2>
           <button class="mc-close-btn" data-close="modal-report">✕</button>
         </div>
 
         <div class="modal-tabs">
-          <button class="mc-tab active" data-tab="report-tab-stats">📈 إتقان الجداول</button>
-          <button class="mc-tab" data-tab="report-tab-ach">🏅 الأوسمة والإنجازات</button>
+          <button class="mc-tab active" data-tab="report-tab-stats" data-i18n="tab_stats">📈 إتقان الجداول</button>
+          <button class="mc-tab" data-tab="report-tab-ach" data-i18n="tab_ach">🏅 الأوسمة والإنجازات</button>
         </div>
 
         <div id="report-tab-stats" class="tab-panel active">
           <div class="report-summary-row" id="report-summary"></div>
 
-          <h3 class="report-section-title">مستوى الإتقان لكل جدول (1 إلى 10):</h3>
+          <h3 class="report-section-title" data-i18n="report_tables_title">مستوى الإتقان لكل جدول (1 إلى 10):</h3>
           <div class="report-tables-grid" id="report-tables-grid"></div>
 
           <div class="report-weak-box" id="report-weak-box"></div>
 
           <div class="report-settings-bar">
             <div class="setting-item">
-              <span>مدة المؤقت في القتال:</span>
+              <span data-i18n="report_timer_lbl">مدة المؤقت في القتال:</span>
               <div class="timer-pills" id="report-timer-pills">
-                <button type="button" class="mc-pill" data-sec="20">سهل (20ث)</button>
-                <button type="button" class="mc-pill" data-sec="15">عادي (15ث)</button>
-                <button type="button" class="mc-pill" data-sec="10">سريع (10ث)</button>
+                <button type="button" class="mc-pill" data-sec="20" data-i18n="timer_easy">سهل (20ث)</button>
+                <button type="button" class="mc-pill" data-sec="15" data-i18n="timer_normal">عادي (15ث)</button>
+                <button type="button" class="mc-pill" data-sec="10" data-i18n="timer_fast">سريع (10ث)</button>
               </div>
+            </div>
+            <div class="lang-picker-bar compact" id="report-lang-picker" dir="ltr">
+              <button type="button" class="lang-pill" data-lang="ar">🇮🇶 AR</button>
+              <button type="button" class="lang-pill" data-lang="fa">🇮🇷 FA</button>
+              <button type="button" class="lang-pill" data-lang="en">🇬🇧 EN</button>
+              <button type="button" class="lang-pill" data-lang="fr">🇫🇷 FR</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button id="btn-toggle-voice" class="mc-btn mc-btn-diamond mc-btn-sm">التشجيع الصوتي: شغّال 🗣️</button>
-              <button id="btn-unlock-all-biomes" class="mc-btn mc-btn-stone mc-btn-sm">فتح جميع العوالم للتجربة</button>
+              <button id="btn-unlock-all-biomes" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="btn_unlock_all">فتح جميع العوالم للتجربة</button>
             </div>
           </div>
         </div>
 
         <div id="report-tab-ach" class="tab-panel hidden">
-          <p class="modal-hint">افتح الأوسمة والإنجازات لتربح XP إضافي وترفع مستواك بسرعة!</p>
+          <p class="modal-hint" data-i18n="ach_hint">افتح الأوسمة والإنجازات لتربح XP إضافي وترفع مستواك بسرعة!</p>
           <div class="achievements-grid" id="achievements-grid"></div>
         </div>
       </div>
@@ -371,19 +387,19 @@
     <div id="modal-builder" class="modal-overlay hidden">
       <div class="modal-card mc-panel modal-builder-card">
         <div class="modal-header">
-          <h2>🏠 جزيرتي 3D — ابنِ بيتك بطوابق فوق بعضها!</h2>
+          <h2 data-i18n="builder_title">🏠 جزيرتي 3D — ابنِ بيتك بطوابق فوق بعضها!</h2>
           <button class="mc-close-btn" data-close="modal-builder">✕</button>
         </div>
 
         <div class="builder-toolbar">
-          <button id="btn-builder-earn" class="mc-btn mc-btn-gold mc-btn-sm">➕ اربح 5 بلوكات</button>
-          <button id="btn-builder-blueprint" class="mc-btn mc-btn-diamond mc-btn-sm">📐 مخطط بيت الأحلام</button>
-          <button id="btn-builder-defend" class="mc-btn mc-btn-ruby mc-btn-sm">🛡️ هجوم الليل</button>
-          <button id="btn-builder-night" class="mc-btn mc-btn-stone mc-btn-sm">🌙 ليل</button>
+          <button id="btn-builder-earn" class="mc-btn mc-btn-gold mc-btn-sm" data-i18n="btn_earn_blocks">➕ اربح 5 بلوكات</button>
+          <button id="btn-builder-blueprint" class="mc-btn mc-btn-diamond mc-btn-sm" data-i18n="btn_blueprint">📐 مخطط بيت الأحلام</button>
+          <button id="btn-builder-defend" class="mc-btn mc-btn-ruby mc-btn-sm" data-i18n="btn_defend">🛡️ هجوم الليل</button>
+          <button id="btn-builder-night" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="btn_night">🌙 ليل</button>
           <button id="btn-builder-rot-l" class="mc-btn mc-btn-stone mc-btn-sm">⟲</button>
           <button id="btn-builder-rot-r" class="mc-btn mc-btn-stone mc-btn-sm">⟳</button>
-          <button id="btn-builder-starter" class="mc-btn mc-btn-stone mc-btn-sm">🏡 بيت جاهز</button>
-          <button id="btn-builder-clear" class="mc-btn mc-btn-stone mc-btn-sm">🧹 تفريغ</button>
+          <button id="btn-builder-starter" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="btn_starter_house">🏡 بيت جاهز</button>
+          <button id="btn-builder-clear" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="btn_clear_house">🧹 تفريغ</button>
         </div>
 
         <!-- Blueprint Stage Progress Banner -->
@@ -393,7 +409,7 @@
           <canvas id="builder-canvas" width="640" height="400"></canvas>
         </div>
 
-        <!-- Hero Walk-and-Build Controls Strip (works on Keyboard + Mouse + iPad Touch!) -->
+        <!-- Hero Walk-and-Build Controls Strip -->
         <div id="builder-action-strip" class="builder-action-strip">
           <div class="mini-dpad" dir="ltr">
             <button id="btn-pad-left" type="button" class="dpad-btn">◀</button>
@@ -404,9 +420,9 @@
             <button id="btn-pad-right" type="button" class="dpad-btn">▶</button>
           </div>
           <div class="hero-build-btns">
-            <button id="btn-hero-jump" type="button" class="mc-btn mc-btn-diamond">⬆️ قفز (Space)</button>
+            <button id="btn-hero-jump" type="button" class="mc-btn mc-btn-diamond" data-i18n="btn_hero_jump">⬆️ قفز (Space)</button>
             <button id="btn-hero-place" type="button" class="mc-btn mc-btn-emerald">🪵 ضع خشب بلوط (E)</button>
-            <button id="btn-hero-break" type="button" class="mc-btn mc-btn-ruby">⛏️ كسر (X)</button>
+            <button id="btn-hero-break" type="button" class="mc-btn mc-btn-ruby" data-i18n="btn_hero_break">⛏️ كسر (X)</button>
           </div>
         </div>
 
@@ -415,24 +431,24 @@
           <div class="defense-top-row">
             <span id="earn-target-badge" class="defense-badge earn-badge">الجائزة: 🧱 5 بلوكات</span>
             <span id="earn-equation" class="defense-eq" dir="ltr">4 × 6 = ?</span>
-            <button id="btn-earn-close" type="button" class="mc-btn mc-btn-stone mc-btn-sm">إغلاق</button>
+            <button id="btn-earn-close" type="button" class="mc-btn mc-btn-stone mc-btn-sm" data-i18n="btn_close">إغلاق</button>
           </div>
           <div id="earn-feedback" class="defense-hint" style="margin-bottom:8px"></div>
           <div id="earn-choices" class="defense-choices-grid"></div>
         </div>
 
-        <!-- Night Defense Combat Bar (shown during Defend Your House wave!) -->
+        <!-- Night Defense Combat Bar -->
         <div id="builder-defense-panel" class="defense-panel hidden">
           <div class="defense-top-row">
-            <span id="defense-wave-status" class="defense-badge">👾 الوحوش المتبقية: 5 / 5</span>
+            <span id="defense-wave-status" class="defense-badge">👾 5 / 5</span>
             <span id="defense-equation" class="defense-eq" dir="ltr">3 × 4 = ?</span>
-            <span id="defense-hint" class="defense-hint">أجب بسرعة لإطلاق سهم البرق!</span>
+            <span id="defense-hint" class="defense-hint"></span>
           </div>
           <div id="defense-choices" class="defense-choices-grid"></div>
         </div>
 
         <div class="builder-hotbar" id="builder-hotbar"></div>
-        <p id="builder-tip" class="builder-tip">حرّك البطل بالأسهم أو <span dir="ltr">WASD</span> • اضغط <b>Space</b> للقفز والصعود فوق البلوكات وسطح بيتك! • اضغط <b>E</b> للبناء و<b>X</b> للكسر.</p>
+        <p id="builder-tip" class="builder-tip" data-i18n="builder_tip">حرّك البطل بالأسهم أو WASD • اضغط Space للقفز والصعود فوق البلوكات وسطح بيتك! • اضغط E للبناء وX للكسر.</p>
       </div>
     </div>
 
@@ -466,6 +482,7 @@
 
   <!-- Scripts loaded in clean dependency order (works both via HTTP and direct file://) -->
   <script src="js/three.min.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/data.js"></script>
   <script src="js/sprites.js"></script>

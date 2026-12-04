@@ -14,6 +14,9 @@
   function el(id) {
     return document.getElementById(id);
   }
+  function t(key, vars) {
+    return CraftMath.I18n.t(key, vars);
+  }
 
   function stopTimers() {
     timerRunning = false;
@@ -131,16 +134,16 @@
     el('battle-enemy-hp-fill').style.width = `${enemyPct}%`;
     el('battle-enemy-hp-text').textContent = `${session.enemyHp} / ${session.enemyMaxHp}`;
 
-    el('battle-streak').innerHTML = `🔥 سلسلة: <span dir="ltr">${session.streak}</span>`;
+    el('battle-streak').innerHTML = `${t('battle_streak')} <span dir="ltr">${session.streak}</span>`;
     el('battle-potion-count').textContent = state.potions;
     el('btn-use-potion').disabled = state.potions <= 0 || state.hp >= maxHp;
 
     const pet = CraftMath.Data.getActivePet(state);
+    const petLoc = CraftMath.I18n.petInfo(pet.id);
     const wolfBtn = el('btn-wolf-hint');
     wolfBtn.disabled = session.wolfHintsLeft <= 0 || session.hintUsedThisQuestion || session.inHelper;
-    wolfBtn.textContent = `${pet.icon} مساعدة ${pet.name} (${session.wolfHintsLeft})`;
+    wolfBtn.textContent = t('battle_pet_hint', { icon: pet.icon, pet: petLoc.name, left: session.wolfHintsLeft });
 
-    // Ultimate Power Bar (shown in mob/boss/practice battles!)
     const ultWrap = el('battle-ult-wrap');
     const ultBtn = el('btn-ultimate');
     const ultFill = el('battle-ult-fill');
@@ -152,8 +155,8 @@
       ultBtn.disabled = !ready;
       ultBtn.classList.toggle('ready', ready);
       ultBtn.textContent = ready
-        ? '⚡ أطلق ضربة البرق الخارقة!'
-        : `⚡ شحن الخارقة (${session.ultCharge}/3)`;
+        ? t('battle_ult_ready')
+        : t('battle_ult_charge', { cur: session.ultCharge });
     } else {
       ultWrap.classList.add('hidden');
     }
@@ -266,22 +269,21 @@
         CraftMath.state.fastHits = (CraftMath.state.fastHits || 0) + 1;
         CraftMath.Audio.critHit();
         triggerBattleShake();
-        spawnFxText(`⚡ ضربة سريعة! -${dmg}`, '#38bdf8');
+        spawnFxText(t('battle_fx_fast', { dmg }), '#38bdf8');
         if (session.streak >= 2) CraftMath.Audio.cheer('crit', CraftMath.state.heroName);
       } else {
         CraftMath.Audio.swordHit();
-        spawnFxText(session.mode === 'mob' ? `⚔️ -${dmg}` : '✨ إجابة رائعة!', '#4ade80');
+        spawnFxText(session.mode === 'mob' ? t('battle_fx_hit', { dmg }) : t('battle_fx_great'), '#4ade80');
       }
 
-      // Level 3 Royal Wolf or Baby Ender Dragon bonus attack!
       if (session.mode === 'mob' && CraftMath.state.activePet === 'baby_dragon' && session.streak % 2 === 0) {
         dmg += 1;
         CraftMath.Audio.ultimateBlast();
-        setTimeout(() => spawnFxText('🐉 نفثة التنين الصغير! -1', '#e879f9'), 220);
+        setTimeout(() => spawnFxText(t('battle_fx_dragon'), '#e879f9'), 220);
       } else if (session.isBoss && CraftMath.state.wolfLevel >= 3 && session.streak % 2 === 0) {
         dmg += 1;
         CraftMath.Audio.wolfBark();
-        setTimeout(() => spawnFxText('🐺 هجمة الذئب! -1', '#facc15'), 220);
+        setTimeout(() => spawnFxText(t('battle_fx_wolf'), '#facc15'), 220);
       }
 
       el('fighter-hero').classList.add('attack-hero');
@@ -302,8 +304,7 @@
       CraftMath.UI.updateHUD();
 
       if (session.enemyHp <= 0) {
-        // Dramatic Long Finishing Sword Blow inside the Battle Stage!
-        spawnFxText('⚔️ الضربة القاضية الأسطورية!', '#fde047');
+        spawnFxText(t('battle_fx_finisher'), '#fde047');
         triggerBattleShake();
         setTimeout(() => {
           triggerSwordSlashFx();
@@ -324,7 +325,7 @@
       }
     } else {
       btn.classList.add('wrong');
-      handleMistake('إجابة خاطئة! تعال نشوفها بالبلوكات مع بعض:');
+      handleMistake(t('battle_wrong_title'));
     }
   }
 
@@ -345,7 +346,7 @@
     el('fighter-hero').classList.add('attack-hero');
     el('fighter-enemy').classList.add('hit-shake');
     triggerSwordSlashFx();
-    spawnFxText(`⚡ ضربة البرق الخارقة! -${dmg}`, '#fde047');
+    spawnFxText(t('battle_fx_ult', { dmg }), '#fde047');
 
     setTimeout(() => {
       el('fighter-hero').classList.remove('attack-hero');
@@ -377,7 +378,7 @@
     if (!session.isRetryAfterHelper) {
       CraftMath.Data.recordAnswer(CraftMath.state, q.a, q.b, false);
     }
-    handleMistake('انتهى الوقت! ولا يهمك، تعال نفهمها بالبلوكات:');
+    handleMistake(t('battle_timeout_title'));
   }
 
   function handleMistake(reasonText) {
@@ -390,7 +391,7 @@
       triggerBattleShake();
       el('fighter-enemy').classList.add('attack-enemy');
       el('fighter-hero').classList.add('hit-shake');
-      spawnFxText('💥 -1 قلب', '#f87171');
+      spawnFxText(t('battle_fx_hurt'), '#f87171');
       setTimeout(() => {
         el('fighter-enemy').classList.remove('attack-enemy');
         el('fighter-hero').classList.remove('hit-shake');
@@ -424,8 +425,12 @@
     const helper = el('visual-helper');
     helper.classList.remove('hidden');
     el('visual-helper-title').textContent = titleText;
-    el('visual-helper-explain').innerHTML =
-      `<span dir="ltr" style="color:#fde047;font-size:1.15rem">${q.a} × ${q.b}</span> تعني <b>${rows}</b> صفوف، في كل صف <b>${cols}</b> بلوكات = <b style="color:#4ade80;font-size:1.2rem" dir="ltr">${q.answer}</b>`;
+    el('visual-helper-explain').innerHTML = t('visual_explain', {
+      eq: `<span dir="ltr" style="color:#fde047;font-size:1.15rem">${q.a} × ${q.b}</span>`,
+      rows,
+      cols,
+      ans: `<b style="color:#4ade80;font-size:1.2rem" dir="ltr">${q.answer}</b>`
+    });
 
     const grid = el('visual-blocks-grid');
     grid.innerHTML = '';
@@ -453,7 +458,7 @@
     }
 
     const retryBtn = el('btn-helper-retry');
-    retryBtn.textContent = isDefeatAfter ? 'فهمتها! العودة للقرية لاستعادة القلوب' : 'فهمتها! جرّب نفس السؤال الآن';
+    retryBtn.textContent = isDefeatAfter ? t('btn_helper_respawn') : t('btn_helper_retry');
     updateBattleBars();
   }
 
@@ -492,15 +497,15 @@
       CraftMath.UI.updateHUD();
       CraftMath.Audio.cheer('victory', state.heroName);
       CraftMath.UI.showVictoryModal(
-        '🎯 أنهيت جولة التدريب بنجاح!',
-        'أداء ممتاز يا بطل! حصلت على زمرد وألماس و3 بلوكات بناء جديدة لبيتك!',
+        t('victory_practice_title'),
+        t('victory_practice_msg'),
         { emeralds: rewardE, diamonds: rewardD, blocks: 3 },
         null
       );
     } else if (!isBoss) {
-      let msg = `🎉 أحسنت! ربحت +${rewardE} زمرد وبلوكات بناء`;
-      if (rewardD > 0) msg += ` و +${rewardD} ألماس 💎`;
-      if (bonusD > 0) msg += ' (مع مكافأة السرعة!)';
+      let msg = t('toast_win_battle', { e: rewardE });
+      if (rewardD > 0) msg += t('toast_win_diamonds', { d: rewardD });
+      if (bonusD > 0) msg += t('toast_win_speed');
       CraftMath.UI.showToast(msg);
     }
 
@@ -587,7 +592,8 @@
       CraftMath.Audio.wolfBark();
       el('fighter-hero').classList.add('attack-hero');
       setTimeout(() => el('fighter-hero').classList.remove('attack-hero'), 280);
-      spawnFxText('🐺 الذئب حذف خيارين!', '#facc15');
+      const pet = CraftMath.Data.getActivePet(CraftMath.state);
+      spawnFxText(t('battle_fx_pet_hint', { icon: pet.icon }), '#facc15');
 
       const ans = session.currentQ.answer;
       const wrongBtns = Array.from(el('battle-choices').querySelectorAll('button'))
@@ -604,7 +610,7 @@
       state.hp = Math.min(maxHp, state.hp + 2);
       CraftMath.Data.persistSave(state);
       CraftMath.Audio.chestOpen();
-      spawnFxText('🧪 +2 قلوب!', '#4ade80');
+      spawnFxText(t('battle_fx_potion'), '#4ade80');
       updateBattleBars();
       CraftMath.UI.updateHUD();
     });
@@ -618,19 +624,23 @@
   CraftMath.Battle = {
     init,
     startMobBattle(mob, biome, isBoss, onVictory) {
+      const I18n = CraftMath.I18n;
+      const eName = isBoss
+        ? I18n.biomeBossName(biome.id)
+        : (mob.id === 'ambush_creeper' ? t('ambush_enemy_name') : I18n.mobName(mob));
       openBattle({
         mode: 'mob',
         target: mob,
         enemyKind: mob.kind,
-        enemyName: mob.name,
+        enemyName: eName,
         isBoss,
         hp: mob.hp,
         tables: biome.tables,
         rewardE: mob.rewardE,
         rewardD: mob.rewardD,
         stageBg: biome.bgStage,
-        badge: isBoss ? '👑 معركة الزعيم!' : '⚔️ معركة!',
-        prompt: isBoss ? 'اهزم الزعيم بقوة جدول الضرب واشحن الضربة الخارقة!' : 'اختر الإجابة الصحيحة لتضرب بسيفك!',
+        badge: isBoss ? t('battle_boss_badge') : t('battle_badge'),
+        prompt: isBoss ? t('battle_prompt_boss') : t('battle_prompt_mob'),
         onVictory
       });
     },
@@ -638,14 +648,14 @@
       openBattle({
         mode: 'chest',
         target: chest,
-        enemyName: 'صندوق الكنز الذهبي',
+        enemyName: t('battle_chest_name'),
         hp: 2,
         tables: biome.tables,
         rewardE: chest.rewardE,
         rewardD: chest.rewardD,
         stageBg: biome.bgStage,
-        badge: '🎁 صندوق كنز',
-        prompt: 'حل مسألتي ضرب لفتح قفل الصندوق وجمع بلوكات البناء!',
+        badge: t('battle_chest_badge'),
+        prompt: t('battle_prompt_chest'),
         onVictory
       });
     },
@@ -653,14 +663,14 @@
       openBattle({
         mode: 'ore',
         target: ore,
-        enemyName: ore.oreType === 'diamond' ? 'بلوكة الألماس' : 'بلوكة الزمرد',
+        enemyName: ore.oreType === 'diamond' ? t('battle_ore_diamond') : t('battle_ore_emerald'),
         hp: 1,
         tables: biome.tables,
         rewardE: ore.rewardE,
         rewardD: ore.rewardD,
         stageBg: biome.bgStage,
-        badge: '⛏️ تعدين',
-        prompt: 'حل المسألة لتكسير البلوكة وجمع الجواهر!',
+        badge: t('battle_ore_badge'),
+        prompt: t('battle_prompt_ore'),
         onVictory
       });
     },
@@ -668,47 +678,47 @@
       openBattle({
         mode: 'buried',
         target: treasure,
-        enemyName: 'الكنز المدفون السري (X)',
+        enemyName: t('battle_buried_name'),
         hp: 1,
         tables: biome.tables,
         rewardE: treasure.rewardE,
         rewardD: treasure.rewardD,
         stageBg: biome.bgStage,
-        badge: '🗺️ كنز مدفون!',
-        prompt: 'حل مسألة الضرب لحفر الكنز المدفون وإخراجه!',
+        badge: t('battle_buried_badge'),
+        prompt: t('battle_prompt_buried'),
         onVictory
       });
     },
     startAirdropChallenge(biome, onVictory) {
       openBattle({
         mode: 'airdrop',
-        enemyName: 'الصندوق الجوي النادر 🪂',
+        enemyName: t('battle_airdrop_name'),
         hp: 2,
         tables: biome.tables,
         rewardE: 24,
         rewardD: 4,
         stageBg: biome.bgStage,
-        badge: '🪂 صندوق جوي!',
-        prompt: 'أسرع بحل مسألتي ضرب لفتح الإمداد الجوي النادر!',
+        badge: t('battle_airdrop_badge'),
+        prompt: t('battle_prompt_airdrop'),
         onVictory
       });
     },
     startPracticeRound(tables, forceWeakOnly = false) {
       const label = forceWeakOnly
-        ? 'أصعب الأسئلة للمراجعة'
-        : `جداول: ${tables.map(t => `×${t}`).join(', ')}`;
+        ? t('battle_practice_weak')
+        : tables.map(num => `×${num}`).join(', ');
       openBattle({
         mode: 'practice',
         enemyKind: 'creeper',
-        enemyName: `ساحة التدريب (${label})`,
+        enemyName: t('battle_practice_name', { label }),
         hp: 5,
         tables,
         forceWeakOnly,
         rewardE: 15,
         rewardD: 2,
         stageBg: 'linear-gradient(180deg, #1e3a8a 0%, #3b82f6 56%, #15803d 56%, #14532d 100%)',
-        badge: '🎯 تدريب',
-        prompt: 'أجب عن 5 أسئلة ضرب لكسب الزمرد والألماس وبلوكات البناء!'
+        badge: t('battle_practice_badge'),
+        prompt: t('battle_prompt_practice')
       });
     }
   };

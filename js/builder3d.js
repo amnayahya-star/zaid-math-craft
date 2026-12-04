@@ -67,6 +67,9 @@
   function el(id) {
     return document.getElementById(id);
   }
+  function t(key, vars) {
+    return CraftMath.I18n.t(key, vars);
+  }
 
   function ensureGrid3D(state) {
     if (!state.islandGrid3D) {
@@ -158,7 +161,7 @@
     const cell = getFrontCell();
     if (!cell || cell.nextEmptyY >= MAX_H) {
       CraftMath.Audio.wrong();
-      CraftMath.UI.showToast('🧱 وجّه البطل نحو مكان فارغ داخل الجزيرة (أو الحد الأقصى 6 طوابق)!');
+      CraftMath.UI.showToast(t('toast_front_blocked'));
       return;
     }
 
@@ -166,7 +169,7 @@
     const qty = (state.blocks && state.blocks[selectedBlock]) || 0;
     if (qty <= 0) {
       CraftMath.Audio.wrong();
-      CraftMath.UI.showToast('🧱 نفدت هذه البلوكة! اضغط "➕ اربح 5 بلوكات" لحل سؤال ضرب وربحها فوراً!');
+      CraftMath.UI.showToast(t('toast_no_blocks'));
       return;
     }
 
@@ -196,7 +199,7 @@
     const cell = getFrontCell();
     if (!cell || cell.topFilledY < 0) {
       CraftMath.Audio.wrong();
-      CraftMath.UI.showToast('⛏️ قف أمام بلوكة مبنية واضغط (كسر) لإزالتها وإرجاعها لمخزونك!');
+      CraftMath.UI.showToast(t('toast_nothing_break'));
       return;
     }
 
@@ -238,7 +241,7 @@
     if (!stage) {
       if (banner) {
         banner.classList.remove('hidden');
-        banner.innerHTML = '🏆 <b>مبروك! أكملت كل مراحل مخطط بيت الأحلام!</b> الآن زيّن جزيرتك كما تحب!';
+        banner.innerHTML = t('bp_all_done');
       }
       return;
     }
@@ -261,9 +264,11 @@
       }
     });
 
+    const stTitle = t(`${stage.id}_title`);
+    const stDesc = t(`${stage.id}_desc`);
     if (banner) {
       banner.classList.remove('hidden');
-      banner.innerHTML = `📐 <b>${stage.title}:</b> ${stage.desc} <span class="bp-prog" dir="ltr">${filled}/${stage.cells.length}</span>`;
+      banner.innerHTML = `📐 <b>${stTitle}:</b> ${stDesc} <span class="bp-prog" dir="ltr">${filled}/${stage.cells.length}</span>`;
     }
 
     if (filled >= stage.cells.length) {
@@ -279,7 +284,7 @@
       CraftMath.Audio.victory();
       CraftMath.Audio.cheer('victory', state.heroName);
       spawnParticles3D(5.5, 1.5, 5.5, 0xfde047, 24);
-      CraftMath.UI.showToast(`📐🎉 أكملت ${stage.title}! (+${stage.rewardE} زمرد + ${stage.rewardD} ألماس + 4 بلوكات!)`);
+      CraftMath.UI.showToast(`📐🎉 ${stTitle} (+${stage.rewardE} 💎+${stage.rewardD})`);
       if (lvlRes.leveledUp) CraftMath.Engine.triggerLevelUpFx(lvlRes.level);
       renderHotbar();
       CraftMath.UI.updateHUD();
@@ -337,14 +342,15 @@
 
     CraftMath.Data.BUILD_BLOCKS.forEach(blk => {
       const qty = (state.blocks && state.blocks[blk.id]) || 0;
+      const bName = CraftMath.I18n.blockName(blk.id);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'hotbar-slot' + (selectedBlock === blk.id ? ' active' : '') + (qty <= 0 ? ' empty' : '');
-      btn.title = blk.name;
+      btn.title = bName;
       btn.innerHTML = `
         <span class="slot-icon">${blk.icon}</span>
         <span class="slot-count" dir="ltr">${qty}</span>
-        <span class="slot-name">${blk.name}</span>
+        <span class="slot-name">${bName}</span>
       `;
       btn.addEventListener('click', () => {
         selectedBlock = blk.id;
@@ -354,11 +360,10 @@
       bar.appendChild(btn);
     });
 
-    // Update Place button label with currently selected block!
     const selDef = CraftMath.Data.BUILD_BLOCKS.find(b => b.id === selectedBlock);
     const placeBtn = el('btn-hero-place');
     if (placeBtn && selDef) {
-      placeBtn.textContent = `${selDef.icon} ضع ${selDef.name} (E)`;
+      placeBtn.textContent = t('btn_hero_place', { icon: selDef.icon, name: CraftMath.I18n.blockName(selDef.id) });
     }
   }
 
@@ -397,10 +402,10 @@
     const q = CraftMath.Data.generateQuestion(getUnlockedTables(), CraftMath.state, false);
     earnQ = q;
     const blkDef = CraftMath.Data.BUILD_BLOCKS.find(b => b.id === selectedBlock);
-    const targetName = blkDef && blkDef.id !== 'trophy' ? `${blkDef.icon} 5× ${blkDef.name}` : '🧱 5 بلوكات بناء متنوعة';
-    el('earn-target-badge').textContent = `الجائزة: ${targetName}`;
+    const targetName = blkDef && blkDef.id !== 'trophy' ? `${blkDef.icon} 5× ${CraftMath.I18n.blockName(blkDef.id)}` : t('earn_mixed');
+    el('earn-target-badge').textContent = t('earn_prize', { target: targetName });
     el('earn-equation').textContent = `${q.a} × ${q.b} = ?`;
-    el('earn-feedback').textContent = feedback || 'حل مسألة الضرب واربح البلوكات فوراً لتكمل بيتك!';
+    el('earn-feedback').textContent = feedback || t('earn_prompt');
 
     const grid = el('earn-choices');
     grid.innerHTML = '';
@@ -427,11 +432,11 @@
           renderHotbar();
           CraftMath.UI.updateHUD();
           if (lvlRes.leveledUp) CraftMath.Engine.triggerLevelUpFx(lvlRes.level);
-          CraftMath.UI.showToast(`🎉 أحسنت! ربحت ${targetName} و +10 XP!`);
+          CraftMath.UI.showToast(t('earn_win_toast', { target: targetName }));
           closeEarnBlocksPanel();
         } else {
           CraftMath.Audio.wrong();
-          renderEarnQuestion(`💡 تذكّر: ${earnQ.a} × ${earnQ.b} = ${earnQ.answer} — جرّب هذا السؤال الآن!`);
+          renderEarnQuestion(t('earn_wrong', { a: earnQ.a, b: earnQ.b, ans: earnQ.answer }));
         }
       });
       grid.appendChild(btn);
@@ -459,7 +464,7 @@
     el('builder-tip').classList.add('hidden');
     el('builder-action-strip').classList.add('hidden');
     el('builder-defense-panel').classList.remove('hidden');
-    el('btn-builder-defend').textContent = '⏹️ إنهاء الدفاع';
+    el('btn-builder-defend').textContent = t('btn_defend_stop');
     refreshBlueprintVisuals();
     nextDefenseQuestion();
   }
@@ -475,7 +480,7 @@
     el('builder-action-strip').classList.remove('hidden');
     el('builder-hotbar').classList.remove('hidden');
     el('builder-tip').classList.remove('hidden');
-    el('btn-builder-defend').textContent = '🛡️ هجوم الليل';
+    el('btn-builder-defend').textContent = t('btn_defend');
     refreshBlueprintVisuals();
   }
 
@@ -483,9 +488,9 @@
     if (!defense) return;
     const q = CraftMath.Data.generateQuestion(getUnlockedTables(), CraftMath.state, false);
     defense.currentQ = q;
-    el('defense-wave-status').textContent = `👾 الوحوش المتبقية: ${defense.remaining} / ${defense.total}`;
+    el('defense-wave-status').textContent = t('defense_left', { rem: defense.remaining, tot: defense.total });
     el('defense-equation').textContent = `${q.a} × ${q.b} = ?`;
-    el('defense-hint').textContent = defense.hintText || 'أجب بسرعة لإطلاق سهم البرق وحماية بيتك 3D!';
+    el('defense-hint').textContent = defense.hintText || t('defense_prompt');
 
     const grid = el('defense-choices');
     grid.innerHTML = '';
@@ -507,7 +512,7 @@
     CraftMath.Data.recordAnswer(CraftMath.state, q.a, q.b, isCorrect);
 
     if (isCorrect) {
-      defense.hintText = '⚡ ضربة موفقة! السهم أصاب الوحش!';
+      defense.hintText = t('defense_hit');
       CraftMath.Audio.arrowShoot();
       heroObj.swingTimer = 0.25;
       const target = defense.invaders.filter(i => i.alive).sort((a, b) => a.x - b.x)[0];
@@ -528,7 +533,7 @@
       else nextDefenseQuestion();
     } else {
       CraftMath.Audio.wrong();
-      defense.hintText = `💡 تذكّر: ${q.a} × ${q.b} = ${q.answer} — الوحوش اقتربت قليلاً!`;
+      defense.hintText = t('defense_wrong', { a: q.a, b: q.b, ans: q.answer });
       defense.invaders.forEach(inv => { if (inv.alive) inv.x -= 0.7; });
       nextDefenseQuestion();
     }
@@ -551,7 +556,7 @@
     if (lvlRes.leveledUp) CraftMath.Engine.triggerLevelUpFx(lvlRes.level);
     const unlocked = CraftMath.Data.checkAchievements(state);
     unlocked.forEach(a => CraftMath.UI.showAchievementToast(a));
-    CraftMath.UI.showToast('🛡️ بطل! حميت بيتك الـ 3D بنجاح! (+25 زمرد + 3 ألماس + 4 بلوكات نادرة!)');
+    CraftMath.UI.showToast(t('defense_win_toast'));
   }
 
   // ==================== CONTINUOUS HERO WALK, JUMP & CLIMB MOVEMENT ====================
@@ -712,10 +717,10 @@
           CraftMath.Audio.chestOpen();
           spawnParticles3D(heroObj.x, 1.0, heroObj.z, 0x4ade80, 14);
           CraftMath.UI.updateHUD();
-          CraftMath.UI.showToast('🛏️ ارتحت على سريرك الأحمر واستعدت كل قلوبك!');
+          CraftMath.UI.showToast(t('toast_bed_heal'));
         } else {
           CraftMath.Audio.pickupPop();
-          CraftMath.UI.showToast('🛏️ يا له من سرير مريح داخل بيتك!');
+          CraftMath.UI.showToast(t('toast_bed_comfy'));
         }
         bedHealCooldown = 4.0;
       }
@@ -767,7 +772,7 @@
       if (breached) {
         CraftMath.Audio.wrong();
         stopDefenseWave(true);
-        CraftMath.UI.showToast('🛡️ اقترب الوحش من بيتك! درع الجزيرة حماه ولم يتضرر — جرّب مرة ثانية!');
+        CraftMath.UI.showToast(t('defense_breach_toast'));
       }
     }
 
@@ -925,7 +930,7 @@
     el('btn-builder-blueprint').addEventListener('click', () => {
       blueprintOn = !blueprintOn;
       CraftMath.Audio.click();
-      el('btn-builder-blueprint').textContent = blueprintOn ? '📐 إخفاء المخطط' : '📐 مخطط بيت الأحلام';
+      el('btn-builder-blueprint').textContent = blueprintOn ? t('btn_blueprint_hide') : t('btn_blueprint');
       refreshBlueprintVisuals();
     });
 
@@ -938,7 +943,7 @@
     el('btn-builder-night').addEventListener('click', () => {
       nightPreview = !nightPreview;
       CraftMath.Audio.click();
-      el('btn-builder-night').textContent = nightPreview ? '☀️ نهار' : '🌙 ليل';
+      el('btn-builder-night').textContent = nightPreview ? t('btn_day') : t('btn_night');
     });
 
     el('btn-builder-rot-l').addEventListener('click', () => { targetOrbitAngle -= Math.PI / 4; CraftMath.Audio.click(); });
@@ -979,9 +984,9 @@
         refreshBlueprintVisuals();
         const unlocked = CraftMath.Data.checkAchievements(state);
         unlocked.forEach(a => CraftMath.UI.showAchievementToast(a));
-        CraftMath.UI.showToast('🏡 تم بناء بيت 3D! تحرك بالبطل وادخل من الباب الآن!');
+        CraftMath.UI.showToast(t('toast_starter_built'));
       } else {
-        CraftMath.UI.showToast('لديك بلوكات مبنية في هذا المكان بالفعل أو اضغط "➕ اربح 5 بلوكات"!');
+        CraftMath.UI.showToast(t('toast_starter_none'));
       }
     });
 
@@ -991,7 +996,7 @@
       const grid = ensureGrid3D(state);
       const keys = Object.keys(grid);
       if (keys.length === 0) return;
-      if (!confirm('هل تريد إزالة كل البلوكات الـ 3D وإرجاعها لمخزونك؟')) return;
+      if (!confirm(t('confirm_clear_house'))) return;
       keys.forEach(k => {
         const id = grid[k];
         state.blocks[id] = (state.blocks[id] || 0) + 1;
@@ -1032,5 +1037,13 @@
     CraftMath.Engine.setPaused(false);
   }
 
-  CraftMath.Builder = { init, open, close };
+  function onLanguageChanged() {
+    if (!CraftMath.state) return;
+    if (isOpen) {
+      rebuildSceneBlocks();
+      renderHotbar();
+    }
+  }
+
+  CraftMath.Builder = { init, open, close, onLanguageChanged };
 })();

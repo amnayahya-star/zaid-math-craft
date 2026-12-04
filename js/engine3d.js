@@ -60,6 +60,10 @@
   let clickTarget = null;
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
+  function t(key, vars) {
+    return CraftMath.I18n.t(key, vars);
+  }
+
   // Solid blocks that cannot be walked through (Water/Lava/Void 'W' is NOT solid for Hero — you can fall in or jump over!)
   function isSolidTile(tx, tz, allowFallWater = false) {
     if (tx < 0 || tz < 0 || tx >= MAP_W || tz >= MAP_H) return true;
@@ -100,7 +104,7 @@
 
     if (state.hp <= 0) {
       CraftMath.Audio.wrong();
-      respawnHeroSafe(`💔 ${reasonToast} — انتهت قلوبك وعدت إلى القرية بكل قلوبك!`);
+      respawnHeroSafe(t('toast_respawn_hurt', { reason: reasonToast }));
     } else {
       CraftMath.UI.showToast(`${reasonToast} (-1 ❤️)`);
     }
@@ -266,9 +270,10 @@
     // NPCs (Guide Villager + Blacksmith at custom biome coordinates!)
     const gPos = biome.guidePos || { x: 4.5, z: 5.5 };
     const sPos = biome.shopPos || { x: 4.5, z: 10.5 };
+    const I18n = CraftMath.I18n;
     npcs = [
-      { id: 'guide', type: 'guide', name: biome.guideName, x: gPos.x, z: gPos.z },
-      { id: 'shop',  type: 'shop',  name: 'الحداد (المتجر)', x: sPos.x, z: sPos.z }
+      { id: 'guide', type: 'guide', name: I18n.biomeGuideName(biome.id), x: gPos.x, z: gPos.z },
+      { id: 'shop',  type: 'shop',  name: t('npc_blacksmith'), x: sPos.x, z: sPos.z }
     ];
     npcs.forEach(n => {
       n.mesh = M.createVillagerMesh(n.type);
@@ -277,7 +282,7 @@
       lbl.position.set(0, 2.05, 0);
       n.mesh.add(lbl);
       if (n.type === 'guide') {
-        n.questBadge = M.createNameLabel('📜 مهمة !', '#facc15');
+        n.questBadge = M.createNameLabel(t('npc_quest_tag'), '#facc15');
         n.questBadge.position.set(0, 2.6, 0);
         n.questBadge.scale.set(1.5, 0.36, 1);
         n.mesh.add(n.questBadge);
@@ -315,20 +320,20 @@
       buried = null;
     }
 
-    // Animated Purple Portal to Next Biome (at biome's custom portalPos!)
     const nextBiome = Data.BIOMES[biome.index + 1];
     if (nextBiome) {
       const active = state.defeatedBosses.includes(biome.id);
       const pPos = biome.portalPos || { x: 23.5, z: 7.5 };
+      const nextName = I18n.biomeName(nextBiome.id);
       const mesh = M.createPortalMesh();
       mesh.position.set(pPos.x, 0, pPos.z);
       mesh.rotation.y = Math.PI / 2;
-      const lbl = M.createNameLabel(`🌀 إلى ${nextBiome.name}`, '#e879f9');
+      const lbl = M.createNameLabel(t('tag_portal', { name: nextName }), '#e879f9');
       lbl.position.set(0, 2.75, 0);
       mesh.add(lbl);
       mesh.visible = active;
       dynGroup.add(mesh);
-      portal = { px: pPos.x, pz: pPos.z, nextBiomeId: nextBiome.id, nextBiomeName: nextBiome.name, active, mesh };
+      portal = { px: pPos.x, pz: pPos.z, nextBiomeId: nextBiome.id, nextBiomeName: nextName, active, mesh };
     } else {
       portal = null;
     }
@@ -338,13 +343,15 @@
       const defeated = prog.defeatedMobs.includes(m.id);
       const mesh = M.createMobMesh(m.kind, false);
       mesh.position.set(m.x + 0.5, 0, m.y + 0.5);
-      const lbl = M.createNameLabel(m.name, '#f87171');
+      const mName = I18n.mobName(m);
+      const lbl = M.createNameLabel(mName, '#f87171');
       lbl.position.set(0, 2.1, 0);
       mesh.add(lbl);
       mesh.visible = !defeated;
       dynGroup.add(mesh);
       return {
         ...m,
+        name: mName,
         homeX: m.x + 0.5,
         homeZ: m.y + 0.5,
         px: m.x + 0.5,
@@ -362,13 +369,16 @@
     const bossMesh = M.createMobMesh(biome.boss.kind, true);
     bossMesh.position.set(biome.boss.x + 0.5, 0, biome.boss.y + 0.5);
     bossMesh.rotation.y = -Math.PI / 2;
-    const bossLbl = M.createNameLabel(`👑 ${biome.boss.name}`, '#facc15');
+    const bossLocName = I18n.biomeBossName(biome.id);
+    const bossLbl = M.createNameLabel(`👑 ${bossLocName}`, '#facc15');
     bossLbl.position.set(0, 2.2, 0);
     bossMesh.add(bossLbl);
     bossMesh.visible = !bossDefeated;
     dynGroup.add(bossMesh);
     boss = {
       ...biome.boss,
+      name: bossLocName,
+      victoryMsg: I18n.biomeBossVictory(biome.id),
       px: biome.boss.x + 0.5,
       pz: biome.boss.y + 0.5,
       isBoss: true,
@@ -422,7 +432,7 @@
 
     CraftMath.Audio.startMusic('explore');
     CraftMath.UI.updateHUD();
-    CraftMath.UI.showToast(`🌍 وصلت إلى: ${biome.name} (${biome.tablesLabel})`);
+    CraftMath.UI.showToast(t('toast_arrived', { name: I18n.biomeName(biome.id), tables: biome.tablesLabel }));
   }
 
   const SWORD_ARC_HEX = {
@@ -530,7 +540,7 @@
     CraftMath.Audio.levelUp();
     CraftMath.Audio.cheer('levelup', CraftMath.state.heroName);
     rebuildHeroAndPet();
-    CraftMath.UI.showToast(`🌟 ارتفع مستواك إلى المستوى ${level}! (+10 زمرد + 3 بلوكات بناء!)`);
+    CraftMath.UI.showToast(t('toast_levelup', { lvl: level }));
   }
 
   function getQuestState() {
@@ -550,7 +560,7 @@
       gateMeshes = [];
       CraftMath.Audio.chestOpen();
       gateCoords.forEach(gc => spawnBurst3D(gc.x, 1.0, gc.z, 0xfacc15, 16));
-      CraftMath.UI.showToast(`🔓 فُتحت بوابة الزعيم! ادخل لمواجهة ${boss.name}!`);
+      CraftMath.UI.showToast(t('toast_gate_open', { boss: boss.name }));
       CraftMath.UI.updateHUD();
     }
   }
@@ -568,33 +578,33 @@
     };
 
     npcs.forEach(n => {
-      let lbl = n.type === 'shop' ? 'افتح المتجر' : `تحدّث مع ${n.name}`;
-      if (n.type === 'guide' && getQuestState() === 'ready') lbl = `🎁 استلم مكافأة المهمة من ${n.name}!`;
+      let lbl = n.type === 'shop' ? t('interact_shop') : t('interact_talk', { name: n.name });
+      if (n.type === 'guide' && getQuestState() === 'ready') lbl = t('interact_claim_quest', { name: n.name });
       consider('npc', n, n.x, n.z, lbl, 1.75);
     });
     chests.forEach(c => {
-      if (!c.opened) consider('chest', c, c.px, c.pz, 'افتح صندوق الكنز (سؤال ضرب)', 1.55);
+      if (!c.opened) consider('chest', c, c.px, c.pz, t('interact_chest'), 1.55);
     });
     ores.forEach(o => {
-      if (!o.mined) consider('ore', o, o.px, o.pz, o.oreType === 'diamond' ? 'عدّن الألماس (سؤال ضرب)' : 'عدّن الزمرد (سؤال ضرب)', 1.55);
+      if (!o.mined) consider('ore', o, o.px, o.pz, o.oreType === 'diamond' ? t('interact_ore_d') : t('interact_ore_e'), 1.55);
     });
     if (buried && !buried.dug) {
-      consider('buried', buried, buried.px, buried.pz, '⛏️ احفر الكنز المدفون (X)!', 1.55);
+      consider('buried', buried, buried.px, buried.pz, t('interact_buried'), 1.55);
     }
     if (airdrop) {
-      consider('airdrop', airdrop, airdrop.px, airdrop.pz, '🪂 افتح الصندوق الجوي المفاجئ!', 1.65);
+      consider('airdrop', airdrop, airdrop.px, airdrop.pz, t('interact_airdrop'), 1.65);
     }
     if (ambushCreeper) {
-      consider('ambush', ambushCreeper, ambushCreeper.px, ambushCreeper.pz, '⚔️ قاتل الكريبر المتفجر قبل انفجاره!', 2.2);
+      consider('ambush', ambushCreeper, ambushCreeper.px, ambushCreeper.pz, t('interact_ambush'), 2.2);
     }
     if (portal && portal.active) {
-      consider('portal', portal, portal.px, portal.pz, `🌀 ادخل البوابة إلى ${portal.nextBiomeName}`, 1.75);
+      consider('portal', portal, portal.px, portal.pz, t('interact_portal', { name: portal.nextBiomeName }), 1.75);
     }
     mobs.forEach(m => {
-      if (!m.defeated) consider('mob', m, m.px, m.pz, `قاتل ${m.name}`, 1.75);
+      if (!m.defeated) consider('mob', m, m.px, m.pz, t('interact_mob', { name: m.name }), 1.75);
     });
     if (boss && !boss.defeated && gateUnlocked) {
-      consider('boss', boss, boss.px, boss.pz, `⚔️ تحدّى الزعيم: ${boss.name}`, 2.3);
+      consider('boss', boss, boss.px, boss.pz, t('interact_boss', { name: boss.name }), 2.3);
     }
 
     if (!best && !gateUnlocked && gateCoords.length > 0) {
@@ -602,7 +612,7 @@
         if (Math.hypot(hero.x - gc.x, hero.z - gc.z) < 1.85) {
           const prog = CraftMath.Data.getBiomeProgress(CraftMath.state, biome.id);
           const left = Math.max(0, biome.requiredMobs - prog.defeatedMobs.length);
-          best = { kind: 'gate', obj: null, px: gc.x, pz: gc.z, label: `بوابة مقفلة: اهزم ${left} وحش إضافي لفتحها` };
+          best = { kind: 'gate', obj: null, px: gc.x, pz: gc.z, label: t('interact_gate_locked', { left }) };
           break;
         }
       }
@@ -658,7 +668,7 @@
             const unlocked = CraftMath.Data.checkAchievements(state);
             unlocked.forEach(a => CraftMath.UI.showAchievementToast(a));
             CraftMath.UI.updateHUD();
-            CraftMath.UI.showToast(`📜 أنجزت مهمة "${q.title}"! حصلت على بلوكات نادرة لبيتك!`);
+            CraftMath.UI.showToast(t('toast_quest_done', { title: CraftMath.I18n.biomeQuestTitle(biome.id) }));
           }
         });
       }
@@ -802,7 +812,7 @@
           grantRewardsAndFx(t.obj.px, t.obj.pz, 75, 5, true);
           CraftMath.Audio.cheer('victory', state.heroName);
           CraftMath.UI.showVictoryModal(
-            `هزمت ${boss.name}!`,
+            t('victory_boss_title', { boss: boss.name }),
             boss.victoryMsg,
             { emeralds: boss.rewardE, diamonds: boss.rewardD, blocks: 5, trophy: 1 },
             nextBiome ? nextBiome.id : null
@@ -833,7 +843,7 @@
     CraftMath.state.hp = CraftMath.Data.getMaxHp(CraftMath.state);
     CraftMath.Data.persistSave(CraftMath.state);
     CraftMath.UI.updateHUD();
-    CraftMath.UI.showToast(customMsg || '💚 ارتحت في القرية واستعدت كل قلوبك! جرّب مرة ثانية يا بطل!');
+    CraftMath.UI.showToast(customMsg || t('toast_respawn'));
   }
 
   function updateLighting(time) {
@@ -982,7 +992,7 @@
         hero.vy = 0;
         hero.onGround = false;
         clickTarget = null;
-        const msg = biome.id === 'nether' ? '🔥 سقطت في حمم النيذر!' : biome.id === 'end' ? '🌌 سقطت في الفضاء!' : '🌊 سقطت في الماء!';
+        const msg = biome.id === 'nether' ? t('toast_fall_lava') : biome.id === 'end' ? t('toast_fall_void') : t('toast_fall_water');
         damageHeroInWorld(msg);
       }
       updateLighting(time);
@@ -1213,7 +1223,7 @@
         CraftMath.Audio.hurt();
         spawnBurst3D(hero.x, 0.5, hero.z, 0xef4444, 14);
         const ang = Math.atan2(hero.z - tr.pz, hero.x - tr.px);
-        damageHeroInWorld('⚡ وقعت في الفخ! اقفز فوقه بـ Space!', Math.cos(ang) * 0.85, Math.sin(ang) * 0.85);
+        damageHeroInWorld(t('toast_trap_hit'), Math.cos(ang) * 0.85, Math.sin(ang) * 0.85);
       }
     });
 
@@ -1227,10 +1237,9 @@
       const hasCat = CraftMath.state.activePet === 'cat';
 
       if (hasCat && dist < 5.5) {
-        // Authentic Minecraft Easter Egg: Creepers are terrified of Cats!
         if (!ac.scaredToast) {
           ac.scaredToast = true;
-          CraftMath.UI.showToast('🐱 خاف الكريبر من قطتك وهرب بعيداً!');
+          CraftMath.UI.showToast(t('toast_creeper_cat'));
         }
         const rx = ac.px - (dx / Math.max(0.1, dist)) * 3.2 * dt;
         const rz = ac.pz - (dz / Math.max(0.1, dist)) * 3.2 * dt;
@@ -1238,18 +1247,15 @@
         ac.mesh.rotation.y = Math.atan2(-dx, -dz);
         ac.fuse = 0;
       } else if (ac.fuse > 0) {
-        // Fuse lit! Hissing, swelling & flashing!
         ac.fuse -= dt;
         const swell = 1 + (1.6 - Math.max(0, ac.fuse)) * 0.28;
         ac.mesh.scale.set(swell, swell, swell);
         ac.mesh.visible = Math.floor(time / 70) % 2 === 0;
         if (dist > 3.1) {
-          // Hero escaped the blast!
           ac.fuse = 0;
           ac.mesh.scale.setScalar(1);
           ac.mesh.visible = true;
         } else if (ac.fuse <= 0) {
-          // BOOM!!
           CraftMath.Audio.explosion();
           spawnBurst3D(ac.px, 0.8, ac.pz, 0x4ade80, 26);
           spawnBurst3D(ac.px, 1.0, ac.pz, 0xf97316, 20);
@@ -1257,14 +1263,13 @@
           ambushCreeper = null;
           ambushCooldown = 26;
           if (dist < 2.6 && hero.y < 1.1) {
-            damageHeroInWorld('💥 انفجر الكريبر بالقرب منك!', (dx / Math.max(0.1, dist)) * 1.1, (dz / Math.max(0.1, dist)) * 1.1);
+            damageHeroInWorld(t('toast_creeper_boom'), (dx / Math.max(0.1, dist)) * 1.1, (dz / Math.max(0.1, dist)) * 1.1);
           } else {
             shakeTimer = 0.3;
-            CraftMath.UI.showToast('💨 انفجر الكريبر ونجوت بفضل سرعتك وقفزك!');
+            CraftMath.UI.showToast(t('toast_creeper_dodge'));
           }
         }
       } else {
-        // Actively sprint toward Hero!
         if (dist > 0.6) {
           const nx = ac.px + (dx / dist) * 2.45 * dt;
           const nz = ac.pz + (dz / dist) * 2.45 * dt;
@@ -1275,7 +1280,7 @@
         if (dist < 1.65) {
           ac.fuse = 1.65;
           CraftMath.Audio.creeperHiss();
-          CraftMath.UI.showToast('💣 تssssss! ابتعد بسرعة أو اضغط E لقتال الكريبر!');
+          CraftMath.UI.showToast(t('toast_creeper_hiss'));
         }
       }
 
@@ -1304,13 +1309,13 @@
           const [cx, cz] = spots[Math.floor(Math.random() * spots.length)];
           const cm = CraftMath.Models3D.createMobMesh('creeper', false);
           cm.position.set(cx, 0, cz);
-          const lbl = CraftMath.Models3D.createNameLabel('💣 كريبر مطارد!', '#4ade80');
+          const lbl = CraftMath.Models3D.createNameLabel(t('tag_ambush'), '#4ade80');
           lbl.position.set(0, 2.05, 0);
           cm.add(lbl);
           dynGroup.add(cm);
           ambushCreeper = { px: cx, pz: cz, fuse: 0, life: 22, scaredToast: false, mesh: cm };
           CraftMath.Audio.creeperHiss();
-          CraftMath.UI.showToast('💣 انتبه! كريبر مفاجئ يطاردك! اهرب أو اقفز أو اضغط E لتقاتله!');
+          CraftMath.UI.showToast(t('toast_creeper_spawn'));
         } else {
           ambushCooldown = 10;
         }
@@ -1354,7 +1359,7 @@
         dynGroup.remove(airdrop.mesh);
         airdrop = null;
         airdropCooldown = 40;
-        CraftMath.UI.showToast('💨 اختفى الصندوق الجوي! سيظهر واحد جديد قريباً.');
+        CraftMath.UI.showToast(t('toast_airdrop_gone'));
       }
     } else {
       airdropCooldown -= dt;
@@ -1371,14 +1376,14 @@
         const pick = spots[Math.floor(Math.random() * spots.length)] || [Math.floor(hero.x), Math.floor(hero.z)];
         const am = CraftMath.Models3D.createAirdropMesh();
         am.position.set(pick[0] + 0.5, 4.5, pick[1] + 0.5);
-        const lbl = CraftMath.Models3D.createNameLabel('🪂 صندوق جوي!', '#38bdf8');
+        const lbl = CraftMath.Models3D.createNameLabel(t('tag_airdrop'), '#38bdf8');
         lbl.position.set(0, 2.5, 0);
         am.add(lbl);
         dynGroup.add(am);
         airdrop = { px: pick[0] + 0.5, pz: pick[1] + 0.5, ttl: 30, mesh: am };
         CraftMath.Audio.airdropChime();
         spawnBurst3D(airdrop.px, 0.8, airdrop.pz, 0x38bdf8, 16);
-        CraftMath.UI.showToast('🪂 نزل صندوق جوي نادر! ألحق عليه خلال 30 ثانية!');
+        CraftMath.UI.showToast(t('toast_airdrop_spawn'));
       }
     }
 
@@ -1572,7 +1577,7 @@
       if (nearbyTarget) triggerInteract();
       else {
         CraftMath.Audio.wolfBark();
-        CraftMath.UI.showToast('🐺 اقترب من وحش أو صندوق أو قروي للتفاعل!');
+        CraftMath.UI.showToast(t('toast_approach_hint'));
       }
     });
 
@@ -1679,6 +1684,14 @@
     },
     loadBiome,
     refreshHeroAndPet: rebuildHeroAndPet,
+    onLanguageChanged() {
+      if (running && biome) {
+        const savedPos = { x: hero.x, z: hero.z };
+        loadBiome(biome.id);
+        hero.x = savedPos.x;
+        hero.z = savedPos.z;
+      }
+    },
     setPaused(val) {
       paused = !!val;
       if (paused) {

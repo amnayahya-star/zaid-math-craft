@@ -97,28 +97,29 @@
     musicMode = 'none';
   }
 
-  // Gentle Arabic Voice Encouragement using Web Speech API (safe & non-blocking)
+  // Gentle Multilingual Voice Encouragement using Web Speech API (AR / FA / EN / FR)
   let lastSpeakAt = 0;
-  function speakArabic(text) {
+  function speakCheerText(text, langCode = null) {
     if (!voiceEnabled || !sfxEnabled) return;
     if (typeof window.speechSynthesis === 'undefined') return;
     const now = Date.now();
     if (now - lastSpeakAt < 1400) return;
     lastSpeakAt = now;
     try {
+      const meta = CraftMath.I18n ? CraftMath.I18n.getMeta() : { speechLang: 'ar-SA', code: 'ar' };
+      const targetLang = langCode || meta.speechLang;
+      const prefix = targetLang.slice(0, 2).toLowerCase();
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ar-SA';
+      utter.lang = targetLang;
       utter.rate = 1.05;
       utter.pitch = 1.1;
       utter.volume = 0.9;
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
-      if (arVoice) utter.voice = arVoice;
+      const matchVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (matchVoice) utter.voice = matchVoice;
       window.speechSynthesis.speak(utter);
-    } catch {
-      // Ignore speech synthesis errors on unsupported browsers
-    }
+    } catch {}
   }
 
   CraftMath.Audio = {
@@ -156,30 +157,39 @@
     },
     startMusic,
     stopMusic,
-    speakArabic,
+    speakArabic: speakCheerText,
     cheer(kind, heroName) {
-      const name = heroName || 'يا بطل';
-      const pools = {
-        crit: [
-          `ضربة خارقة يا ${name}!`,
-          `سريع كالبرق يا ${name}!`,
-          `ممتاز جداً يا ${name}!`
-        ],
-        ultimate: [
-          `ضربة البرق الأسطورية يا ${name}!`,
-          `قوة خارقة يا ${name}!`
-        ],
-        levelup: [
-          `مبروك يا ${name}! ارتفع مستواك!`,
-          `بطل حقيقي يا ${name}! مستوى جديد!`
-        ],
-        victory: [
-          `انتصار رائع يا ${name}!`,
-          `أبدعت يا ${name}!`
-        ]
+      const lang = CraftMath.I18n ? CraftMath.I18n.getLang() : 'ar';
+      const name = heroName || (CraftMath.I18n ? CraftMath.I18n.t('default_hero') : 'بطل');
+      const byLang = {
+        ar: {
+          crit: [`ضربة خارقة يا ${name}!`, `سريع كالبرق يا ${name}!`, `ممتاز جداً يا ${name}!`],
+          ultimate: [`ضربة البرق الأسطورية يا ${name}!`, `قوة خارقة يا ${name}!`],
+          levelup: [`مبروك يا ${name}! ارتفع مستواك!`, `بطل حقيقي يا ${name}! مستوى جديد!`],
+          victory: [`انتصار رائع يا ${name}!`, `أبدعت يا ${name}!`]
+        },
+        fa: {
+          crit: [`آفرین ${name}! ضربه فوق‌العاده!`, `عالی بود ${name} قهرمان!`],
+          ultimate: [`ضربه صاعقه افسانه‌ای ${name}!`, `قدرت بی‌نظیر ${name}!`],
+          levelup: [`تبریک ${name}! سطحت بالا رفت!`, `آفرین ${name}، سطح جدید!`],
+          victory: [`پیروزی فوق‌العاده ${name}!`, `محشر بودی ${name}!`]
+        },
+        en: {
+          crit: [`Awesome strike, ${name}!`, `Lightning fast, ${name}!`, `Great job, ${name}!`],
+          ultimate: [`Legendary lightning strike, ${name}!`, `Super power, ${name}!`],
+          levelup: [`Level up, ${name}! Way to go!`, `Awesome, ${name}! New level!`],
+          victory: [`Amazing victory, ${name}!`, `You are a math hero, ${name}!`]
+        },
+        fr: {
+          crit: [`Super coup, ${name} !`, `Rapide comme l'éclair, ${name} !`, `Bravo ${name} !`],
+          ultimate: [`Éclair légendaire, ${name} !`, `Super puissance, ${name} !`],
+          levelup: [`Niveau supérieur, ${name} ! Bravo !`, `Génial ${name}, nouveau niveau !`],
+          victory: [`Superbe victoire, ${name} !`, `Tu es un vrai champion, ${name} !`]
+        }
       };
+      const pools = byLang[lang] || byLang.ar;
       const arr = pools[kind] || pools.victory;
-      speakArabic(arr[Math.floor(Math.random() * arr.length)]);
+      speakCheerText(arr[Math.floor(Math.random() * arr.length)]);
     },
     click() {
       playTone(520, 0.06, 'square', 0.05, 0, 680);

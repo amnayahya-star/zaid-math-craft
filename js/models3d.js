@@ -741,12 +741,15 @@
     return m;
   }
 
-  // Personalized 3D Wooden Minecraft Sign ("بيت زيد")!
+  // Personalized 3D Wooden Minecraft Sign ("بيت زيد" / "خانه زید" / "Zaid's House" / "Maison de Zaid")
   function createHouseSignMesh(heroName) {
     const g = new THREE.Group();
     g.add(box(0.14, 0.9, 0.14, 0x78350f, 0, 0.45, 0));
     g.add(box(1.5, 0.65, 0.12, 0xb47b44, 0, 1.05, 0));
-    const lbl = createNameLabel(`🏡 بيت ${heroName || 'البطل'}`, '#fde047');
+    const text = CraftMath.I18n
+      ? CraftMath.I18n.t('house_sign', { name: heroName || CraftMath.I18n.t('default_hero') })
+      : `🏡 بيت ${heroName || 'البطل'}`;
+    const lbl = createNameLabel(text, '#fde047');
     lbl.position.set(0, 1.08, 0.12);
     lbl.scale.set(1.9, 0.46, 1);
     g.add(lbl);

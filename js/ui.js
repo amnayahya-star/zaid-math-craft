@@ -1,4 +1,4 @@
-// UI Controller: Title Screen, HUD + XP Bar, World Map, Shop, Achievements, Quests, Building Island & Victory
+// UI Controller (Multilingual AR / FA / EN / FR): Title Screen, HUD + XP Bar, World Map, Shop, Achievements, Quests & Victory
 (function () {
   const CraftMath = (window.CraftMath = window.CraftMath || {});
 
@@ -9,6 +9,9 @@
 
   function el(id) {
     return document.getElementById(id);
+  }
+  function t(key, vars) {
+    return CraftMath.I18n.t(key, vars);
   }
 
   function showToast(msg) {
@@ -24,16 +27,16 @@
     }, 3200);
   }
 
-  // Authentic Minecraft Advancement Toast!
   function showAchievementToast(ach) {
     CraftMath.Audio.achievement();
     const slot = el('achievement-toast');
     if (!slot) return;
+    const info = CraftMath.I18n.achInfo(ach.id);
     slot.innerHTML = `
       <div class="adv-icon">${ach.icon}</div>
       <div class="adv-body">
-        <div class="adv-kicker">🏆 إنجاز جديد! (+${ach.rewardXp} XP)</div>
-        <div class="adv-title">${ach.title}</div>
+        <div class="adv-kicker">${t('adv_kicker', { xp: ach.rewardXp })}</div>
+        <div class="adv-title">${info.title}</div>
       </div>
     `;
     slot.classList.remove('hidden');
@@ -52,7 +55,23 @@
     CraftMath.Sprites.drawHero(ctx, 26, 16, 66, { skin, sword: 'diamond', armor: 'none', facing: 'down' });
   }
 
+  function updateTitleDynamicLabels() {
+    const existing = CraftMath.Data.loadSave();
+    if (existing) {
+      el('saved-hero-name').textContent = t('btn_continue', { name: existing.heroName });
+    }
+    el('btn-title-sound').textContent = CraftMath.Audio.isEnabled() ? t('sound_on') : t('sound_off');
+  }
+
   function initTitleScreen() {
+    // Wire all language picker pills (Title Screen & Report Modal)
+    document.querySelectorAll('.lang-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        CraftMath.Audio.click();
+        CraftMath.I18n.setLang(btn.dataset.lang);
+      });
+    });
+
     const picker = el('skin-picker');
     picker.innerHTML = '';
     CraftMath.Data.SKINS.forEach(skin => {
@@ -84,7 +103,6 @@
     if (existing) {
       el('btn-continue-adventure').classList.remove('hidden');
       el('btn-new-save').classList.remove('hidden');
-      el('saved-hero-name').textContent = existing.heroName;
       el('hero-name-input').value = existing.heroName;
       selectedSkinId = existing.skinId || 'steve';
       selectedTimerSec = existing.timerSec || 15;
@@ -96,11 +114,12 @@
       });
     }
 
+    updateTitleDynamicLabels();
     renderHeroPreview();
 
     el('btn-start-adventure').addEventListener('click', () => {
       CraftMath.Audio.victory();
-      const nameVal = el('hero-name-input').value.trim() || 'البطل';
+      const nameVal = el('hero-name-input').value.trim() || t('default_hero');
       const existingSave = CraftMath.Data.loadSave();
       if (existingSave) {
         existingSave.heroName = nameVal;
@@ -126,7 +145,7 @@
     });
 
     el('btn-new-save').addEventListener('click', () => {
-      if (confirm('هل تريد مسح التقدم السابق والبدء من جديد؟')) {
+      if (confirm(t('confirm_new_save'))) {
         CraftMath.Data.clearSave();
         el('btn-continue-adventure').classList.add('hidden');
         el('btn-new-save').classList.add('hidden');
@@ -137,7 +156,7 @@
 
     el('btn-title-sound').addEventListener('click', () => {
       const on = CraftMath.Audio.toggle();
-      el('btn-title-sound').textContent = on ? 'الصوت: شغّال' : 'الصوت: صامت';
+      el('btn-title-sound').textContent = on ? t('sound_on') : t('sound_off');
       el('btn-toggle-sound').textContent = on ? '🔊' : '🔇';
     });
   }
@@ -154,21 +173,20 @@
     const state = CraftMath.state;
     if (!state) return;
     const Data = CraftMath.Data;
+    const I18n = CraftMath.I18n;
     const biome = CraftMath.Engine.getCurrentBiome() || Data.BIOMES[0];
 
     el('hud-hero-name').textContent = state.heroName;
     el('hud-emeralds').textContent = state.emeralds;
     el('hud-diamonds').textContent = state.diamonds;
-    el('hud-sword-label').textContent = Data.getSword(state).name;
+    el('hud-sword-label').textContent = I18n.swordInfo(state.equippedSword).name;
 
-    // Classic Minecraft Green XP Bar
     const lvl = state.level || 1;
     const need = Data.xpForNextLevel(lvl);
     const pct = Math.min(100, Math.round(((state.xp || 0) / need) * 100));
     el('hud-xp-level').textContent = lvl;
     el('hud-xp-fill').style.width = `${pct}%`;
 
-    // Hearts
     const maxHp = Data.getMaxHp(state);
     const heartsDiv = el('hud-hearts');
     heartsDiv.innerHTML = '';
@@ -178,7 +196,6 @@
       heartsDiv.appendChild(span);
     }
 
-    // Mini avatar
     const avCanvas = el('hud-avatar');
     const actx = avCanvas.getContext('2d');
     actx.clearRect(0, 0, 32, 32);
@@ -189,7 +206,9 @@
       facing: 'down'
     });
 
-    el('hud-biome-name').textContent = biome.name;
+    const bName = I18n.biomeName(biome.id);
+    const bossName = I18n.biomeBossName(biome.id);
+    el('hud-biome-name').textContent = bName;
     el('hud-biome-tables').textContent = biome.tablesLabel;
     el('hud-biome-dot').style.background = biome.color;
 
@@ -199,13 +218,13 @@
     const mProg = el('mission-progress');
 
     if (bossDefeated) {
-      mText.textContent = `🏆 أتممت ${biome.name}! يمكنك الانتقال للعالم التالي من الخريطة أو بناء بيتك!`;
-      mProg.textContent = '✓ مكتمل';
+      mText.textContent = t('mission_done', { biome: bName });
+      mProg.textContent = t('mission_done_tag');
     } else if (prog.defeatedMobs.length >= biome.requiredMobs) {
-      mText.textContent = `🔓 بوابة الزعيم مفتوحة! اتجه شرقاً لمواجهة ${biome.boss.name}!`;
-      mProg.textContent = '⚔️ الزعيم';
+      mText.textContent = t('mission_boss_open', { boss: bossName });
+      mProg.textContent = t('mission_boss_tag');
     } else {
-      mText.textContent = `اهزم ${biome.requiredMobs} وحوش في الجزيرة لفتح بوابة ${biome.boss.name}!`;
+      mText.textContent = t('mission_mobs', { req: biome.requiredMobs, boss: bossName });
       mProg.textContent = `${prog.defeatedMobs.length}/${biome.requiredMobs}`;
     }
   }
@@ -221,6 +240,7 @@
 
   function renderBiomesGrid() {
     const state = CraftMath.state;
+    const I18n = CraftMath.I18n;
     const grid = el('biomes-grid');
     grid.innerHTML = '';
 
@@ -236,13 +256,13 @@
           <div class="biome-swatch" style="background:${b.color}">${b.icon}</div>
           <span class="biome-tables-tag" dir="ltr">${b.tablesLabel}</span>
         </div>
-        <h3>${b.name} ${defeated ? '👑' : ''}</h3>
-        <div class="biome-meta">الزعيم: ${b.boss.name}</div>
+        <h3>${I18n.biomeName(b.id)} ${defeated ? '👑' : ''}</h3>
+        <div class="biome-meta">${t('biome_boss_lbl', { boss: I18n.biomeBossName(b.id) })}</div>
       `;
 
       const btn = document.createElement('button');
       btn.className = 'mc-btn ' + (isCurrent ? 'mc-btn-stone' : unlocked ? 'mc-btn-emerald' : 'mc-btn-stone');
-      btn.textContent = isCurrent ? 'أنت هنا الآن' : unlocked ? 'انتقل إلى هذا العالم' : '🔒 مقفل (اهزم الزعيم السابق)';
+      btn.textContent = isCurrent ? t('biome_here') : unlocked ? t('biome_travel') : t('biome_locked');
       btn.disabled = !unlocked || isCurrent;
       btn.addEventListener('click', () => {
         CraftMath.Audio.click();
@@ -259,21 +279,21 @@
     const grid = el('practice-tables-grid');
     grid.innerHTML = '';
 
-    for (let t = 1; t <= 10; t++) {
-      const st = state.tableStats[t] || { correct: 0, attempts: 0 };
-      const acc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) + '%' : 'جديد';
+    for (let tNum = 1; tNum <= 10; tNum++) {
+      const st = state.tableStats[tNum] || { correct: 0, attempts: 0 };
+      const acc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) + '%' : t('table_new');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'table-pick-btn' + (selectedPracticeTables.includes(t) ? ' selected' : '');
-      btn.innerHTML = `<span>×${t}</span><span class="table-pick-acc">${acc}</span>`;
+      btn.className = 'table-pick-btn' + (selectedPracticeTables.includes(tNum) ? ' selected' : '');
+      btn.innerHTML = `<span>×${tNum}</span><span class="table-pick-acc">${acc}</span>`;
       btn.addEventListener('click', () => {
         CraftMath.Audio.click();
-        if (selectedPracticeTables.includes(t)) {
+        if (selectedPracticeTables.includes(tNum)) {
           if (selectedPracticeTables.length > 1) {
-            selectedPracticeTables = selectedPracticeTables.filter(x => x !== t);
+            selectedPracticeTables = selectedPracticeTables.filter(x => x !== tNum);
           }
         } else {
-          selectedPracticeTables.push(t);
+          selectedPracticeTables.push(tNum);
           selectedPracticeTables.sort((a, b) => a - b);
         }
         renderPracticeTables();
@@ -292,12 +312,15 @@
 
   function renderShop() {
     const state = CraftMath.state;
+    const I18n = CraftMath.I18n;
     el('shop-emeralds').textContent = state.emeralds;
     el('shop-diamonds').textContent = state.diamonds;
 
     const sGrid = el('shop-swords-grid');
     sGrid.innerHTML = '';
-    CraftMath.Data.SWORDS.forEach(item => {
+    CraftMath.Data.SWORDS.forEach(raw => {
+      const loc = I18n.swordInfo(raw.id);
+      const item = { ...raw, name: loc.name, desc: loc.desc };
       const owned = state.ownedSwords.includes(item.id);
       const equipped = state.equippedSword === item.id;
       const canBuy = state.emeralds >= item.costEmerald && state.diamonds >= item.costDiamond;
@@ -312,7 +335,7 @@
           state.ownedSwords.push(item.id);
           state.equippedSword = item.id;
           CraftMath.Audio.buy();
-          showToast(`⚔️ اشتريت وجهّزت ${item.name}!`);
+          showToast(t('toast_buy_sword', { name: item.name }));
         }
         CraftMath.Data.persistSave(state);
         if (CraftMath.Engine.refreshHeroAndPet) CraftMath.Engine.refreshHeroAndPet();
@@ -323,7 +346,9 @@
 
     const aGrid = el('shop-armor-grid');
     aGrid.innerHTML = '';
-    CraftMath.Data.ARMORS.forEach(item => {
+    CraftMath.Data.ARMORS.forEach(raw => {
+      const loc = I18n.armorInfo(raw.id);
+      const item = { ...raw, name: loc.name, desc: loc.desc };
       const owned = state.ownedArmors.includes(item.id);
       const equipped = state.equippedArmor === item.id;
       const canBuy = state.emeralds >= item.costEmerald && state.diamonds >= item.costDiamond;
@@ -340,7 +365,7 @@
           state.equippedArmor = item.id;
           state.hp = CraftMath.Data.getMaxHp(state);
           CraftMath.Audio.buy();
-          showToast(`🛡️ اشتريت ${item.name} وزادت قلوبك!`);
+          showToast(t('toast_buy_armor', { name: item.name }));
         }
         CraftMath.Data.persistSave(state);
         if (CraftMath.Engine.refreshHeroAndPet) CraftMath.Engine.refreshHeroAndPet();
@@ -351,7 +376,9 @@
 
     const wGrid = el('shop-wolf-grid');
     wGrid.innerHTML = '';
-    CraftMath.Data.WOLF_ITEMS.forEach(item => {
+    CraftMath.Data.WOLF_ITEMS.forEach(raw => {
+      const loc = I18n.wolfItemInfo(raw.id);
+      const item = { ...raw, name: loc.name, desc: loc.desc };
       let owned = false;
       let equipped = false;
       if (item.kind === 'wolf_lvl') {
@@ -370,14 +397,14 @@
           state.diamonds -= item.costDiamond;
           state.potions++;
           CraftMath.Audio.buy();
-          showToast(`🧪 اشتريت جرعة صحة! لديك الآن ${state.potions}`);
+          showToast(t('toast_buy_potion', { n: state.potions }));
         } else if (item.kind === 'wolf_lvl') {
           if (owned || !canBuy) return;
           state.emeralds -= item.costEmerald;
           state.diamonds -= item.costDiamond;
           state.wolfLevel = item.level;
           CraftMath.Audio.wolfBark();
-          showToast(`🐺 تم تطوير ذئبك الأليف إلى المستوى ${item.level}!`);
+          showToast(t('toast_buy_wolf', { lvl: item.level }));
         } else if (item.kind === 'collar') {
           if (owned) {
             state.wolfCollar = item.color;
@@ -388,7 +415,7 @@
             state.ownedCollars.push(item.color);
             state.wolfCollar = item.color;
             CraftMath.Audio.wolfBark();
-            showToast(`🐺 أصبح ذئبك يرتدي ${item.name}!`);
+            showToast(t('toast_buy_collar', { name: item.name }));
           }
         }
         CraftMath.Data.persistSave(state);
@@ -397,22 +424,22 @@
         unlocked.forEach(a => showAchievementToast(a));
         renderShop();
         updateHUD();
-      }, item.kind === 'consumable' ? `تملك: ${state.potions}` : null));
+      }, item.kind === 'consumable' ? t('shop_have_count', { n: state.potions }) : null));
     });
 
-    // Spawn Eggs & Pet Companions Tab!
     const pGrid = el('shop-pets-grid');
     if (pGrid) {
       pGrid.innerHTML = '';
       CraftMath.Data.PETS.forEach(pet => {
+        const loc = I18n.petInfo(pet.id);
         const owned = (state.ownedPets || ['wolf']).includes(pet.id);
         const active = (state.activePet || 'wolf') === pet.id;
         const canBuy = state.emeralds >= pet.costEmerald && state.diamonds >= pet.costDiamond;
 
         const item = {
-          name: owned ? pet.name : pet.eggName,
+          name: owned ? loc.name : loc.eggName,
           icon: owned ? pet.icon : '🥚',
-          desc: pet.powerText,
+          desc: loc.powerText,
           costEmerald: pet.costEmerald,
           costDiamond: pet.costDiamond
         };
@@ -422,7 +449,7 @@
             state.activePet = pet.id;
             state.hp = Math.min(CraftMath.Data.getMaxHp(state), Math.max(state.hp, CraftMath.Data.getMaxHp(state)));
             CraftMath.Audio.wolfBark();
-            showToast(`${pet.icon} أصبح ${pet.name} يمشي بجانبك الآن!`);
+            showToast(t('toast_pet_switch', { icon: pet.icon, name: loc.name }));
           } else if (canBuy) {
             state.emeralds -= pet.costEmerald;
             state.diamonds -= pet.costDiamond;
@@ -431,7 +458,7 @@
             state.hp = CraftMath.Data.getMaxHp(state);
             CraftMath.Audio.eggHatch();
             CraftMath.Audio.cheer('victory', state.heroName);
-            showToast(`🥚💥 فقست البيضة! انضم إليك ${pet.icon} ${pet.name}!`);
+            showToast(t('toast_pet_hatch', { icon: pet.icon, name: loc.name }));
           }
           CraftMath.Data.persistSave(state);
           if (CraftMath.Engine.refreshHeroAndPet) CraftMath.Engine.refreshHeroAndPet();
@@ -441,11 +468,10 @@
           updateHUD();
         });
 
-        // Customize button label for unowned eggs ("فقّس البيضة!")
         const btn = card.querySelector('button');
-        if (!owned && btn) btn.textContent = 'فقّس 🥚';
-        else if (active && btn) btn.textContent = 'مُرافقك ✓';
-        else if (owned && btn) btn.textContent = 'اصطحبه';
+        if (!owned && btn) btn.textContent = t('shop_hatch');
+        else if (active && btn) btn.textContent = t('shop_companion_active');
+        else if (owned && btn) btn.textContent = t('shop_companion_pick');
 
         pGrid.appendChild(card);
       });
@@ -460,9 +486,9 @@
     if (!owned || extraBadge) {
       if (item.costEmerald > 0) priceHtml += `<span class="price-tag"><span class="res-icon res-emerald"></span><span dir="ltr">${item.costEmerald}</span></span>`;
       if (item.costDiamond > 0) priceHtml += `<span class="price-tag"><span class="res-icon res-diamond"></span><span dir="ltr">${item.costDiamond}</span></span>`;
-      if (!priceHtml) priceHtml = '<span class="price-tag">مجاني</span>';
+      if (!priceHtml) priceHtml = `<span class="price-tag">${t('shop_free')}</span>`;
     } else {
-      priceHtml = '<span class="price-tag" style="color:#4ade80">مملوك ✓</span>';
+      priceHtml = `<span class="price-tag" style="color:#4ade80">${t('shop_owned')}</span>`;
     }
 
     card.innerHTML = `
@@ -483,18 +509,18 @@
     const btn = document.createElement('button');
     if (extraBadge) {
       btn.className = 'mc-btn mc-btn-emerald mc-btn-sm';
-      btn.textContent = 'شراء';
+      btn.textContent = t('shop_buy');
       btn.disabled = !canBuy;
     } else if (equipped) {
       btn.className = 'mc-btn mc-btn-stone mc-btn-sm';
-      btn.textContent = 'مُجهّز ✓';
+      btn.textContent = t('shop_equipped');
       btn.disabled = true;
     } else if (owned) {
       btn.className = 'mc-btn mc-btn-diamond mc-btn-sm';
-      btn.textContent = 'تجهيز';
+      btn.textContent = t('shop_equip');
     } else {
       btn.className = 'mc-btn mc-btn-emerald mc-btn-sm';
-      btn.textContent = 'شراء';
+      btn.textContent = t('shop_buy');
       btn.disabled = !canBuy;
     }
     btn.addEventListener('click', onClick);
@@ -506,20 +532,27 @@
   function openReportModal() {
     CraftMath.Audio.click();
     CraftMath.Engine.setPaused(true);
+    renderReportContent();
+    el('modal-report').classList.remove('hidden');
+  }
+
+  function renderReportContent() {
     const state = CraftMath.state;
+    if (!state) return;
+    const I18n = CraftMath.I18n;
 
     const acc = state.totalAttempts > 0 ? Math.round((state.totalCorrect / state.totalAttempts) * 100) : 0;
     el('report-summary').innerHTML = `
-      <div class="stat-card"><div class="stat-val" dir="ltr">Lv.${state.level || 1}</div><div class="stat-lbl">مستوى البطل</div></div>
-      <div class="stat-card"><div class="stat-val" dir="ltr">${state.totalCorrect}</div><div class="stat-lbl">إجابة صحيحة</div></div>
-      <div class="stat-card"><div class="stat-val" dir="ltr">${acc}%</div><div class="stat-lbl">نسبة الدقة</div></div>
-      <div class="stat-card"><div class="stat-val" dir="ltr">${state.bestStreak} 🔥</div><div class="stat-lbl">أطول سلسلة</div></div>
+      <div class="stat-card"><div class="stat-val" dir="ltr">Lv.${state.level || 1}</div><div class="stat-lbl">${t('stat_level')}</div></div>
+      <div class="stat-card"><div class="stat-val" dir="ltr">${state.totalCorrect}</div><div class="stat-lbl">${t('stat_correct')}</div></div>
+      <div class="stat-card"><div class="stat-val" dir="ltr">${acc}%</div><div class="stat-lbl">${t('stat_accuracy')}</div></div>
+      <div class="stat-card"><div class="stat-val" dir="ltr">${state.bestStreak} 🔥</div><div class="stat-lbl">${t('stat_streak')}</div></div>
     `;
 
     const tGrid = el('report-tables-grid');
     tGrid.innerHTML = '';
-    for (let t = 1; t <= 10; t++) {
-      const st = state.tableStats[t] || { correct: 0, attempts: 0 };
+    for (let tNum = 1; tNum <= 10; tNum++) {
+      const st = state.tableStats[tNum] || { correct: 0, attempts: 0 };
       const pct = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : null;
       let cls = '';
       if (pct !== null) {
@@ -530,7 +563,7 @@
       const cell = document.createElement('div');
       cell.className = `report-table-cell ${cls}`;
       cell.innerHTML = `
-        <div class="rt-num">×${t}</div>
+        <div class="rt-num">×${tNum}</div>
         <div class="rt-pct">${pct !== null ? pct + '%' : '—'}</div>
         <div class="rt-cnt">${st.correct}/${st.attempts}</div>
       `;
@@ -544,24 +577,24 @@
 
     const weakBox = el('report-weak-box');
     if (weakList.length === 0) {
-      weakBox.innerHTML = '🌟 رائع! لا توجد أخطاء متكررة حتى الآن. استمر بالمغامرة!';
+      weakBox.innerHTML = t('report_no_weak');
     } else {
       const pills = weakList.map(f => `<span style="display:inline-block;background:#1e293b;border:1px solid #f87171;padding:2px 9px;border-radius:4px;margin:3px" dir="ltr">${f.a} × ${f.b} = ${f.a * f.b}</span>`).join('');
-      weakBox.innerHTML = `<div><b>💡 حقائق يُفضّل مراجعتها أكثر:</b></div><div style="margin-top:6px">${pills}</div>`;
+      weakBox.innerHTML = `<div><b>${t('report_weak_title')}</b></div><div style="margin-top:6px">${pills}</div>`;
     }
 
-    // Achievements Grid
     const achGrid = el('achievements-grid');
     achGrid.innerHTML = '';
     CraftMath.Data.ACHIEVEMENTS.forEach(ach => {
+      const info = I18n.achInfo(ach.id);
       const done = (state.achievements || []).includes(ach.id);
       const card = document.createElement('div');
       card.className = 'ach-card' + (done ? ' unlocked' : '');
       card.innerHTML = `
         <div class="ach-icon">${ach.icon}</div>
         <div>
-          <div class="ach-title">${ach.title} ${done ? '✅' : '🔒'}</div>
-          <div class="ach-desc">${ach.desc}</div>
+          <div class="ach-title">${info.title} ${done ? '✅' : '🔒'}</div>
+          <div class="ach-desc">${info.desc}</div>
         </div>
       `;
       achGrid.appendChild(card);
@@ -570,28 +603,27 @@
     el('report-timer-pills').querySelectorAll('.mc-pill').forEach(b => {
       b.classList.toggle('active', Number(b.dataset.sec) === state.timerSec);
     });
-    el('btn-toggle-voice').textContent = CraftMath.Audio.isVoiceEnabled() ? 'التشجيع الصوتي: شغّال 🗣️' : 'التشجيع الصوتي: صامت 🔇';
-
-    el('modal-report').classList.remove('hidden');
+    el('btn-toggle-voice').textContent = CraftMath.Audio.isVoiceEnabled() ? t('voice_on') : t('voice_off');
   }
 
   // ==================== GUIDE DIALOG & QUESTS ====================
   function openGuideDialog(biome, questState, onClaim) {
     CraftMath.Engine.setPaused(true);
-    el('dialog-npc-name').textContent = biome.guideName;
+    const I18n = CraftMath.I18n;
+    el('dialog-npc-name').textContent = I18n.biomeGuideName(biome.id);
 
-    let bodyHtml = `<p>${biome.guideGreeting}</p>`;
+    let bodyHtml = `<p>${I18n.biomeGuideGreeting(biome.id)}</p>`;
     if (biome.quest) {
       const q = biome.quest;
       const statusBadge =
-        questState === 'done' ? '<span style="color:#4ade80">✅ مكتملة!</span>' :
-        questState === 'ready' ? '<span style="color:#fde047">🎁 جاهزة للاستلام!</span>' :
-        '<span style="color:#38bdf8">📜 مهمة جارية</span>';
+        questState === 'done' ? `<span style="color:#4ade80">${t('quest_done')}</span>` :
+        questState === 'ready' ? `<span style="color:#fde047">${t('quest_ready')}</span>` :
+        `<span style="color:#38bdf8">${t('quest_active')}</span>`;
       bodyHtml += `
         <div class="quest-box">
-          <div class="quest-head"><b>${q.title}</b> ${statusBadge}</div>
-          <div class="quest-desc">${q.desc}</div>
-          <div class="quest-reward">المكافأة: +${q.rewardE} زمرد • +${q.rewardD} ألماس • +${q.rewardXp} XP • بلوكات نادرة 🧱</div>
+          <div class="quest-head"><b>${I18n.biomeQuestTitle(biome.id)}</b> ${statusBadge}</div>
+          <div class="quest-desc">${I18n.biomeQuestDesc(biome.id)}</div>
+          <div class="quest-reward">${t('quest_reward_line', { e: q.rewardE, d: q.rewardD, xp: q.rewardXp })}</div>
         </div>
       `;
     }
@@ -608,7 +640,7 @@
     if (questState === 'ready' && onClaim) {
       const claimBtn = document.createElement('button');
       claimBtn.className = 'mc-btn mc-btn-gold';
-      claimBtn.textContent = '🎁 استلم مكافأة المهمة!';
+      claimBtn.textContent = t('btn_claim_quest');
       claimBtn.addEventListener('click', () => {
         closeModal('modal-dialog');
         onClaim();
@@ -617,7 +649,7 @@
     }
     const okBtn = document.createElement('button');
     okBtn.className = 'mc-btn mc-btn-emerald';
-    okBtn.textContent = 'حسناً!';
+    okBtn.textContent = t('btn_ok');
     okBtn.addEventListener('click', () => {
       CraftMath.Audio.click();
       closeModal('modal-dialog');
@@ -633,14 +665,14 @@
     el('victory-title').textContent = title;
     el('victory-message').textContent = message;
     let rHtml = '';
-    if (rewards.emeralds) rHtml += `<span class="reward-pill"><span class="res-icon res-emerald"></span> <span dir="ltr">+${rewards.emeralds}</span> زمرد</span>`;
-    if (rewards.diamonds) rHtml += `<span class="reward-pill"><span class="res-icon res-diamond"></span> <span dir="ltr">+${rewards.diamonds}</span> ألماس</span>`;
-    if (rewards.blocks) rHtml += `<span class="reward-pill">🧱 <span dir="ltr">+${rewards.blocks}</span> بلوكات بناء</span>`;
-    if (rewards.trophy) rHtml += `<span class="reward-pill">🏆 تمثال نصر لبيتك!</span>`;
+    if (rewards.emeralds) rHtml += `<span class="reward-pill"><span class="res-icon res-emerald"></span> <span dir="ltr">+${rewards.emeralds}</span> ${t('reward_emeralds')}</span>`;
+    if (rewards.diamonds) rHtml += `<span class="reward-pill"><span class="res-icon res-diamond"></span> <span dir="ltr">+${rewards.diamonds}</span> ${t('reward_diamonds')}</span>`;
+    if (rewards.blocks) rHtml += `<span class="reward-pill">🧱 <span dir="ltr">+${rewards.blocks}</span> ${t('reward_blocks')}</span>`;
+    if (rewards.trophy) rHtml += `<span class="reward-pill">${t('reward_trophy')}</span>`;
     el('victory-rewards').innerHTML = rHtml;
 
     const btn = el('btn-victory-continue');
-    btn.textContent = nextBiomeId ? 'انتقل إلى العالم الجديد! 🚀' : 'رائع! متابعة المغامرة';
+    btn.textContent = nextBiomeId ? t('victory_next_biome') : t('victory_continue');
     el('modal-victory').classList.remove('hidden');
   }
 
@@ -669,7 +701,7 @@
       tabs.forEach(tab => {
         tab.addEventListener('click', () => {
           CraftMath.Audio.click();
-          tabs.forEach(t => t.classList.remove('active'));
+          tabs.forEach(tBtn => tBtn.classList.remove('active'));
           tab.classList.add('active');
           card.querySelectorAll('.tab-panel').forEach(p => {
             p.classList.toggle('hidden', p.id !== tab.dataset.tab);
@@ -684,22 +716,29 @@
     el('btn-open-shop').addEventListener('click', openShop);
     el('btn-open-report').addEventListener('click', openReportModal);
 
+    el('btn-cycle-lang').addEventListener('click', () => {
+      CraftMath.Audio.click();
+      CraftMath.I18n.cycleLang();
+      const meta = CraftMath.I18n.getMeta();
+      showToast(`${meta.flag} ${meta.label}`);
+    });
+
     el('btn-toggle-music').addEventListener('click', () => {
       const on = CraftMath.Audio.toggleMusic();
       el('btn-toggle-music').textContent = on ? '🎵' : '🔇🎵';
-      showToast(on ? '🎵 تم تشغيل الموسيقى الخلفية' : '🔇 تم إيقاف الموسيقى الخلفية');
+      showToast(on ? t('toast_music_on') : t('toast_music_off'));
     });
 
     el('btn-toggle-sound').addEventListener('click', () => {
       const on = CraftMath.Audio.toggle();
       el('btn-toggle-sound').textContent = on ? '🔊' : '🔇';
-      el('btn-title-sound').textContent = on ? 'الصوت: شغّال' : 'الصوت: صامت';
+      el('btn-title-sound').textContent = on ? t('sound_on') : t('sound_off');
     });
 
     el('btn-toggle-voice').addEventListener('click', () => {
       const on = CraftMath.Audio.toggleVoice();
-      el('btn-toggle-voice').textContent = on ? 'التشجيع الصوتي: شغّال 🗣️' : 'التشجيع الصوتي: صامت 🔇';
-      if (on && CraftMath.state) CraftMath.Audio.speakArabic(`أهلاً يا ${CraftMath.state.heroName}!`);
+      el('btn-toggle-voice').textContent = on ? t('voice_on') : t('voice_off');
+      if (on && CraftMath.state) CraftMath.Audio.cheer('victory', CraftMath.state.heroName);
     });
 
     el('btn-start-practice').addEventListener('click', () => {
@@ -721,7 +760,7 @@
         el('report-timer-pills').querySelectorAll('.mc-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         CraftMath.Audio.click();
-        showToast(`⏱️ تم ضبط المؤقت على ${CraftMath.state.timerSec} ثانية`);
+        showToast(t('toast_timer_set', { sec: CraftMath.state.timerSec }));
       });
     });
 
@@ -729,7 +768,7 @@
       CraftMath.state.unlockedBiomes = CraftMath.Data.BIOMES.map(b => b.id);
       CraftMath.Data.persistSave(CraftMath.state);
       CraftMath.Audio.chestOpen();
-      showToast('🔓 تم فتح جميع العوالم في الخريطة!');
+      showToast(t('toast_unlock_all'));
     });
 
     el('btn-victory-continue').addEventListener('click', () => {
@@ -741,10 +780,25 @@
     });
   }
 
+  function onLanguageChanged() {
+    updateTitleDynamicLabels();
+    if (CraftMath.state) {
+      updateHUD();
+      if (!el('modal-shop').classList.contains('hidden')) renderShop();
+      if (!el('modal-map').classList.contains('hidden')) {
+        renderBiomesGrid();
+        renderPracticeTables();
+      }
+      if (!el('modal-report').classList.contains('hidden')) renderReportContent();
+    }
+  }
+
   CraftMath.UI = {
     init() {
       initTitleScreen();
       initModalsAndTabs();
+      CraftMath.I18n.applyDOM();
+      updateTitleDynamicLabels();
     },
     updateHUD,
     openShop,
@@ -753,6 +807,7 @@
     openGuideDialog,
     showVictoryModal,
     showToast,
-    showAchievementToast
+    showAchievementToast,
+    onLanguageChanged
   };
 })();
