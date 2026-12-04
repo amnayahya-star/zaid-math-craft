@@ -114,14 +114,18 @@
             <span id="hud-sword-label">سيف خشبي</span>
           </div>
 
-          <div class="hud-menu-btns">
+          <div class="hud-menu-btns" id="hud-menu-btns">
             <button id="btn-open-builder" class="mc-icon-btn mc-icon-btn-home">🏠 <span data-i18n="hud_home">بيتي</span></button>
-            <button id="btn-open-map" class="mc-icon-btn">🗺️ <span data-i18n="hud_worlds">العوالم</span></button>
-            <button id="btn-open-shop" class="mc-icon-btn">⚒️ <span data-i18n="hud_shop">المتجر</span></button>
-            <button id="btn-open-report" class="mc-icon-btn">📊 <span data-i18n="hud_progress">التقدم</span></button>
-            <button id="btn-cycle-lang" class="mc-icon-btn icon-only" title="Language / اللغة / زبان / Langue" dir="ltr">🇮🇶 AR</button>
-            <button id="btn-toggle-music" class="mc-icon-btn icon-only">🎵</button>
-            <button id="btn-toggle-sound" class="mc-icon-btn icon-only">🔊</button>
+            <button id="btn-mobile-menu" class="mc-icon-btn mobile-menu-toggle" title="Menu">☰</button>
+            <div class="hud-collapsible-btns" id="hud-collapsible-btns">
+              <button id="btn-open-map" class="mc-icon-btn">🗺️ <span data-i18n="hud_worlds">العوالم</span></button>
+              <button id="btn-open-shop" class="mc-icon-btn">⚒️ <span data-i18n="hud_shop">المتجر</span></button>
+              <button id="btn-open-report" class="mc-icon-btn">📊 <span data-i18n="hud_progress">التقدم</span></button>
+              <button id="btn-cycle-lang" class="mc-icon-btn icon-only" title="Language / اللغة / زبان / Langue" dir="ltr">🇮🇶 AR</button>
+              <button id="btn-toggle-music" class="mc-icon-btn icon-only">🎵</button>
+              <button id="btn-toggle-sound" class="mc-icon-btn icon-only">🔊</button>
+              <button id="btn-toggle-minimap" class="mc-icon-btn icon-only mobile-only-btn" title="Minimap">🧭</button>
+            </div>
           </div>
         </div>
       </header>

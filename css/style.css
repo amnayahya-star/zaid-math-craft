@@ -2532,3 +2532,144 @@ html[dir="ltr"] body.touch-mode .cam-controls {
   font-size: 0.78rem;
   padding: 4px 8px;
 }
+
+/* ==================== SLIM NON-BLOCKING MOBILE & TABLET HUD ==================== */
+.hud-collapsible-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mobile-menu-toggle,
+.mobile-only-btn {
+  display: none;
+}
+
+@media (max-width: 780px), (max-height: 520px) {
+  /* Ultra-slim single-row top bar so 90%+ of screen stays open for 3D play! */
+  .hud-top {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+  }
+
+  .hud-left,
+  .hud-right {
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .hud-chip {
+    background: rgba(20, 24, 33, 0.72);
+    border-width: 2px;
+    padding: 3px 6px !important;
+    font-size: 0.75rem !important;
+    gap: 4px !important;
+  }
+
+  #hud-avatar,
+  .hero-chip-name,
+  .biome-chip,
+  .gear-chip {
+    display: none !important;
+  }
+
+  .hearts-row {
+    margin-top: 0;
+    font-size: 0.78rem !important;
+    gap: 1px;
+  }
+
+  .res-icon {
+    width: 11px;
+    height: 11px;
+    border-width: 1.5px;
+  }
+
+  .mobile-menu-toggle,
+  .mobile-only-btn {
+    display: inline-flex;
+  }
+
+  .hud-menu-btns {
+    position: relative;
+    gap: 4px;
+  }
+
+  .mc-icon-btn {
+    padding: 5px 8px !important;
+    font-size: 0.9rem !important;
+    border-width: 2px !important;
+    box-shadow: 0 2px 0 #111318 !important;
+  }
+
+  /* Collapsible dropdown drawer for Worlds, Shop, Progress, Language, Audio */
+  .hud-collapsible-btns {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 156px;
+    background: rgba(24, 27, 34, 0.96);
+    border: 3px solid #111318;
+    border-radius: 8px;
+    padding: 6px;
+    gap: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    z-index: 40;
+  }
+
+  html[dir="ltr"] .hud-collapsible-btns {
+    left: auto;
+    right: 0;
+  }
+
+  .hud-collapsible-btns.open {
+    display: flex;
+  }
+
+  .hud-collapsible-btns .mc-icon-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 7px 10px !important;
+  }
+
+  .hud-collapsible-btns .mc-icon-btn span {
+    display: inline !important;
+    font-size: 0.85rem;
+  }
+
+  /* Keep center of 3D screen 100% unobstructed on phones! */
+  .mission-banner {
+    display: none !important;
+  }
+
+  .minimap-wrap {
+    display: none !important;
+  }
+
+  body.show-mobile-map .minimap-wrap {
+    display: block !important;
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px) !important;
+  }
+
+  body.touch-mode .cam-controls {
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px) !important;
+    opacity: 0.72;
+    gap: 4px;
+  }
+
+  body.touch-mode .cam-controls .mc-icon-btn {
+    padding: 3px 7px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .toast-container {
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+  }
+}
