@@ -4,6 +4,17 @@
 
   const texCache = {};
   const matCache = {};
+  const geomCache = {};
+
+  function getBoxGeom(w, h, d) {
+    const k = `${w}_${h}_${d}`;
+    if (!geomCache[k]) {
+      const g = new THREE.BoxGeometry(w, h, d);
+      g.userData.shared = true;
+      geomCache[k] = g;
+    }
+    return geomCache[k];
+  }
 
   function makePixelTex(key, drawFn, size = 16) {
     if (texCache[key]) return texCache[key];
@@ -403,7 +414,7 @@
   }
 
   function box(w, h, d, colorOrMat, x = 0, y = 0, z = 0) {
-    const geom = new THREE.BoxGeometry(w, h, d);
+    const geom = getBoxGeom(w, h, d);
     const mat =
       typeof colorOrMat === 'number' || typeof colorOrMat === 'string'
         ? new THREE.MeshLambertMaterial({ color: colorOrMat })

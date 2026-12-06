@@ -111,10 +111,27 @@
     }
   }
 
+  function disposeObject3D(obj) {
+    if (!obj) return;
+    if (obj.children) {
+      for (let i = obj.children.length - 1; i >= 0; i--) {
+        disposeObject3D(obj.children[i]);
+      }
+    }
+    if (obj.geometry && !(obj.geometry.userData && obj.geometry.userData.shared)) {
+      obj.geometry.dispose();
+    }
+    if (obj.isSprite && obj.material) {
+      if (obj.material.map) obj.material.map.dispose();
+      obj.material.dispose();
+    }
+  }
+
   function clearGroup(grp) {
     while (grp.children.length > 0) {
       const child = grp.children[0];
       grp.remove(child);
+      disposeObject3D(child);
     }
   }
 
@@ -160,6 +177,16 @@
     particles = [];
     ambientParticles = [];
     magneticDrops = [];
+    swordFinisher = null;
+    nearbyTarget = null;
+    clickTarget = null;
+    Object.keys(keys).forEach(k => (keys[k] = false));
+    joyVec.x = 0;
+    joyVec.y = 0;
+    const promptEl = document.getElementById('interact-prompt');
+    if (promptEl) promptEl.classList.add('hidden');
+    const openModals = document.querySelectorAll('.modal-overlay:not(.hidden)');
+    paused = openModals.length > 0;
 
     // Build 3D Voxel Terrain!
     const tileGeom = new THREE.BoxGeometry(1, 1, 1);
@@ -456,6 +483,16 @@
       });
     }
 
+    // Snap 3D Camera immediately to new world spawn so portal transitions feel crisp & instant!
+    if (camera) {
+      camera.position.set(
+        hero.x + Math.sin(camYaw) * camZoom,
+        camZoom * 0.92,
+        hero.z + Math.cos(camYaw) * camZoom
+      );
+      camera.lookAt(hero.x, 0.75, hero.z);
+    }
+
     CraftMath.Audio.startMusic('explore');
     CraftMath.UI.updateHUD();
     CraftMath.UI.showToast(t('toast_arrived', { name: I18n.biomeName(biome.id), tables: biome.tablesLabel }));
@@ -660,19 +697,19 @@
   }
 
   function triggerInteract(target) {
-    const t = target || nearbyTarget;
-    if (!t || paused) return;
+    const act = target || nearbyTarget;
+    if (!act || paused) return;
     clickTarget = null;
 
-    if (t.kind === 'gate') {
+    if (act.kind === 'gate') {
       CraftMath.Audio.wrong();
-      CraftMath.UI.showToast(t.label);
+      CraftMath.UI.showToast(act.label);
       return;
     }
 
-    if (t.kind === 'npc') {
+    if (act.kind === 'npc') {
       CraftMath.Audio.click();
-      if (t.obj.type === 'shop') {
+      if (act.obj.type === 'shop') {
         CraftMath.UI.openShop();
       } else {
         const qState = getQuestState();
@@ -689,7 +726,7 @@
             const lvlRes = CraftMath.Data.addXp(state, q.rewardXp);
             CraftMath.Data.persistSave(state);
             CraftMath.Audio.victory();
-            spawnMagneticDrops(t.obj.x, t.obj.z, [0xfde047, 0x38bdf8, 0x22c55e, 0xa3e635]);
+            spawnMagneticDrops(act.obj.x, act.obj.z, [0xfde047, 0x38bdf8, 0x22c55e, 0xa3e635]);
             if (lvlRes.leveledUp) setTimeout(() => triggerLevelUpFx(lvlRes.level), 450);
             const unlocked = CraftMath.Data.checkAchievements(state);
             unlocked.forEach(a => CraftMath.UI.showAchievementToast(a));
@@ -701,56 +738,56 @@
       return;
     }
 
-    if (t.kind === 'chest') {
-      CraftMath.Battle.startChestChallenge(t.obj, biome, () => {
-        t.obj.opened = true;
-        dynGroup.remove(t.obj.mesh);
-        t.obj.mesh = CraftMath.Models3D.createChestMesh(true);
-        t.obj.mesh.position.set(t.obj.px, 0, t.obj.pz);
-        dynGroup.add(t.obj.mesh);
+    if (act.kind === 'chest') {
+      CraftMath.Battle.startChestChallenge(act.obj, biome, () => {
+        act.obj.opened = true;
+        dynGroup.remove(act.obj.mesh);
+        act.obj.mesh = CraftMath.Models3D.createChestMesh(true);
+        act.obj.mesh.position.set(act.obj.px, 0, act.obj.pz);
+        dynGroup.add(act.obj.mesh);
         const prog = CraftMath.Data.getBiomeProgress(CraftMath.state, biome.id);
-        if (!prog.openedChests.includes(t.obj.id)) prog.openedChests.push(t.obj.id);
+        if (!prog.openedChests.includes(act.obj.id)) prog.openedChests.push(act.obj.id);
         CraftMath.Data.persistSave(CraftMath.state);
-        spawnBurst3D(t.obj.px, 0.7, t.obj.pz, 0xfde047, 18);
-        grantRewardsAndFx(t.obj.px, t.obj.pz, 22, 3, true);
+        spawnBurst3D(act.obj.px, 0.7, act.obj.pz, 0xfde047, 18);
+        grantRewardsAndFx(act.obj.px, act.obj.pz, 22, 3, true);
       });
       return;
     }
 
-    if (t.kind === 'ore') {
-      CraftMath.Battle.startOreChallenge(t.obj, biome, () => {
-        t.obj.mined = true;
-        dynGroup.remove(t.obj.mesh);
-        t.obj.mesh = CraftMath.Models3D.createOreMesh(t.obj.oreType, true);
-        t.obj.mesh.position.set(t.obj.px, 0, t.obj.pz);
-        dynGroup.add(t.obj.mesh);
+    if (act.kind === 'ore') {
+      CraftMath.Battle.startOreChallenge(act.obj, biome, () => {
+        act.obj.mined = true;
+        dynGroup.remove(act.obj.mesh);
+        act.obj.mesh = CraftMath.Models3D.createOreMesh(act.obj.oreType, true);
+        act.obj.mesh.position.set(act.obj.px, 0, act.obj.pz);
+        dynGroup.add(act.obj.mesh);
         const prog = CraftMath.Data.getBiomeProgress(CraftMath.state, biome.id);
-        if (!prog.minedOres.includes(t.obj.id)) prog.minedOres.push(t.obj.id);
+        if (!prog.minedOres.includes(act.obj.id)) prog.minedOres.push(act.obj.id);
         CraftMath.Data.persistSave(CraftMath.state);
-        spawnBurst3D(t.obj.px, 0.7, t.obj.pz, t.obj.oreType === 'diamond' ? 0x38bdf8 : 0x22c55e, 18);
-        grantRewardsAndFx(t.obj.px, t.obj.pz, 18, 2, t.obj.oreType === 'diamond');
+        spawnBurst3D(act.obj.px, 0.7, act.obj.pz, act.obj.oreType === 'diamond' ? 0x38bdf8 : 0x22c55e, 18);
+        grantRewardsAndFx(act.obj.px, act.obj.pz, 18, 2, act.obj.oreType === 'diamond');
       });
       return;
     }
 
-    if (t.kind === 'buried') {
-      CraftMath.Battle.startBuriedTreasureChallenge(t.obj, biome, () => {
-        t.obj.dug = true;
-        dynGroup.remove(t.obj.mesh);
-        t.obj.mesh = CraftMath.Models3D.createBuriedXMesh(true);
-        t.obj.mesh.position.set(t.obj.px, 0, t.obj.pz);
-        dynGroup.add(t.obj.mesh);
+    if (act.kind === 'buried') {
+      CraftMath.Battle.startBuriedTreasureChallenge(act.obj, biome, () => {
+        act.obj.dug = true;
+        dynGroup.remove(act.obj.mesh);
+        act.obj.mesh = CraftMath.Models3D.createBuriedXMesh(true);
+        act.obj.mesh.position.set(act.obj.px, 0, act.obj.pz);
+        dynGroup.add(act.obj.mesh);
         const state = CraftMath.state;
-        if (!state.dugTreasures.includes(t.obj.id)) state.dugTreasures.push(t.obj.id);
+        if (!state.dugTreasures.includes(act.obj.id)) state.dugTreasures.push(act.obj.id);
         CraftMath.Data.persistSave(state);
-        spawnBurst3D(t.obj.px, 0.5, t.obj.pz, 0xfde047, 24);
-        grantRewardsAndFx(t.obj.px, t.obj.pz, 35, 4, true);
+        spawnBurst3D(act.obj.px, 0.5, act.obj.pz, 0xfde047, 24);
+        grantRewardsAndFx(act.obj.px, act.obj.pz, 35, 4, true);
       });
       return;
     }
 
-    if (t.kind === 'airdrop') {
-      const dropPos = { x: t.obj.px, z: t.obj.pz };
+    if (act.kind === 'airdrop') {
+      const dropPos = { x: act.obj.px, z: act.obj.pz };
       CraftMath.Battle.startAirdropChallenge(biome, () => {
         if (airdrop && airdrop.mesh) dynGroup.remove(airdrop.mesh);
         airdrop = null;
@@ -761,7 +798,7 @@
       return;
     }
 
-    if (t.kind === 'ambush' && ambushCreeper) {
+    if (act.kind === 'ambush' && ambushCreeper) {
       const targetCreeper = ambushCreeper;
       const cPos = { x: targetCreeper.px, z: targetCreeper.pz };
       CraftMath.Battle.startMobBattle(
@@ -781,38 +818,44 @@
       return;
     }
 
-    if (t.kind === 'portal') {
+    if (act.kind === 'portal') {
+      const destId = act.obj && act.obj.nextBiomeId;
+      if (!destId) return;
+      if (!CraftMath.state.unlockedBiomes.includes(destId)) {
+        CraftMath.state.unlockedBiomes.push(destId);
+        CraftMath.Data.persistSave(CraftMath.state);
+      }
       CraftMath.Audio.portalWarp();
+      loadBiome(destId);
       spawnBurst3D(hero.x, 1.0, hero.z, 0xc084fc, 28);
-      loadBiome(t.obj.nextBiomeId);
       return;
     }
 
-    if (t.kind === 'mob') {
-      CraftMath.Battle.startMobBattle(t.obj, biome, false, () => {
-        t.obj.defeated = true;
+    if (act.kind === 'mob') {
+      CraftMath.Battle.startMobBattle(act.obj, biome, false, () => {
+        act.obj.defeated = true;
         const state = CraftMath.state;
         state.totalMobsDefeated = (state.totalMobsDefeated || 0) + 1;
         const prog = CraftMath.Data.getBiomeProgress(state, biome.id);
-        if (!prog.defeatedMobs.includes(t.obj.id)) prog.defeatedMobs.push(t.obj.id);
+        if (!prog.defeatedMobs.includes(act.obj.id)) prog.defeatedMobs.push(act.obj.id);
         CraftMath.Data.persistSave(state);
 
-        play3DSwordFinisher(t.obj.mesh, t.obj.px, t.obj.pz, false, () => {
-          t.obj.mesh.visible = false;
-          spawnBurst3D(t.obj.px, 0.9, t.obj.pz, 0x4ade80, 22);
+        play3DSwordFinisher(act.obj.mesh, act.obj.px, act.obj.pz, false, () => {
+          act.obj.mesh.visible = false;
+          spawnBurst3D(act.obj.px, 0.9, act.obj.pz, 0x4ade80, 22);
           checkGateUnlock();
-          grantRewardsAndFx(t.obj.px, t.obj.pz, 26, 2, false);
+          grantRewardsAndFx(act.obj.px, act.obj.pz, 26, 2, false);
         });
       });
       return;
     }
 
-    if (t.kind === 'boss') {
+    if (act.kind === 'boss') {
       CraftMath.Audio.bossRoar();
       CraftMath.Audio.startMusic('boss');
-      CraftMath.Battle.startMobBattle(t.obj, biome, true, () => {
+      CraftMath.Battle.startMobBattle(act.obj, biome, true, () => {
         CraftMath.Audio.startMusic('explore');
-        t.obj.defeated = true;
+        act.obj.defeated = true;
         const state = CraftMath.state;
         state.totalMobsDefeated = (state.totalMobsDefeated || 0) + 1;
         state.blocks.trophy = (state.blocks.trophy || 0) + 1;
@@ -832,10 +875,10 @@
         }
         CraftMath.Data.persistSave(state);
 
-        play3DSwordFinisher(t.obj.mesh, t.obj.px, t.obj.pz, true, () => {
-          t.obj.mesh.visible = false;
-          spawnBurst3D(t.obj.px, 1.4, t.obj.pz, 0xfde047, 38);
-          grantRewardsAndFx(t.obj.px, t.obj.pz, 75, 5, true);
+        play3DSwordFinisher(act.obj.mesh, act.obj.px, act.obj.pz, true, () => {
+          act.obj.mesh.visible = false;
+          spawnBurst3D(act.obj.px, 1.4, act.obj.pz, 0xfde047, 38);
+          grantRewardsAndFx(act.obj.px, act.obj.pz, 75, 5, true);
           CraftMath.Audio.cheer('victory', state.heroName);
           CraftMath.UI.showVictoryModal(
             t('victory_boss_title', { boss: boss.name }),
@@ -1381,9 +1424,15 @@
       }
     }
 
-    // Portal & End Crystal landmark animations
-    if (portal && portal.active && portal.mesh.userData.core) {
-      portal.mesh.userData.core.material.opacity = 0.65 + Math.sin(time * 0.007) * 0.22;
+    // Portal & End Crystal landmark animations (+ walk-through portal auto-warp!)
+    if (portal && portal.active) {
+      if (portal.mesh && portal.mesh.userData.core) {
+        portal.mesh.userData.core.material.opacity = 0.65 + Math.sin(time * 0.007) * 0.22;
+      }
+      if (!swordFinisher && invulnTimer <= 0.1 && Math.hypot(hero.x - portal.px, hero.z - portal.pz) < 0.72) {
+        triggerInteract({ kind: 'portal', obj: portal, px: portal.px, pz: portal.pz });
+        return;
+      }
     }
     landmarkMeshes.forEach(lm => {
       if (lm.userData.crystal) {
@@ -1613,14 +1662,18 @@
 
   function loop(ts) {
     if (!running) return;
+    requestAnimationFrame(loop);
     const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
     lastTime = ts;
-    update(dt, ts);
-    if (renderer && scene && camera) {
-      renderer.render(scene, camera);
+    try {
+      update(dt, ts);
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+      renderMinimap();
+    } catch (err) {
+      console.error('CraftMath loop error:', err);
     }
-    renderMinimap();
-    requestAnimationFrame(loop);
   }
 
   function setupInput() {
