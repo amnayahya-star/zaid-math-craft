@@ -55,6 +55,63 @@
       });
       const bot = makePixelTex('dirt', (c, s) => speckle(c, s, '#855734', '#6b4426', '#9a6840'));
       mat = [std(side), std(side), std(top), std(bot), std(side), std(side)];
+    } else if (id === 'grass_cherry') {
+      const top = makePixelTex('cherry_top', (c, s) => {
+        speckle(c, s, '#5cb85c', '#459c45', '#76cf6b');
+        c.fillStyle = '#f9a8d4';
+        [[2, 3], [11, 2], [6, 10], [13, 12], [4, 13]].forEach(([px, py]) => c.fillRect(px, py, 2, 2));
+      });
+      const side = makePixelTex('cherry_side', (c, s) => {
+        speckle(c, s, '#7c4a3a', '#5e3528', '#965d4b');
+        c.fillStyle = '#5cb85c';
+        c.fillRect(0, 0, s, 4);
+        c.fillStyle = '#f9a8d4';
+        c.fillRect(3, 1, 3, 2);
+        c.fillRect(10, 2, 3, 2);
+      });
+      mat = [std(side), std(side), std(top), std(side), std(side), std(side)];
+    } else if (id === 'grass_jungle') {
+      const top = makePixelTex('jungle_top', (c, s) => speckle(c, s, '#15803d', '#14532d', '#22c55e'));
+      const side = makePixelTex('jungle_side', (c, s) => {
+        speckle(c, s, '#5c3d22', '#422a16', '#754f2d');
+        c.fillStyle = '#15803d';
+        c.fillRect(0, 0, s, 5);
+        c.fillStyle = '#22c55e';
+        c.fillRect(2, 4, 2, 3);
+        c.fillRect(11, 4, 2, 4);
+      });
+      mat = [std(side), std(side), std(top), std(side), std(side), std(side)];
+    } else if (id === 'grass_ocean') {
+      const t = makePixelTex('prismarine', (c, s) => {
+        speckle(c, s, '#14b8a6', '#0f766e', '#5eead4');
+        c.strokeStyle = '#0d9488';
+        c.lineWidth = 1;
+        c.strokeRect(1, 1, s - 2, s - 2);
+      });
+      mat = std(t);
+    } else if (id === 'grass_crystal') {
+      const t = makePixelTex('geode_floor', (c, s) => {
+        speckle(c, s, '#312e81', '#1e1b4b', '#4338ca');
+        c.fillStyle = '#e879f9';
+        c.fillRect(3, 4, 2, 2);
+        c.fillRect(11, 10, 2, 2);
+        c.fillStyle = '#38bdf8';
+        c.fillRect(8, 3, 2, 2);
+      });
+      mat = std(t, { emissive: 0x120929 });
+    } else if (id === 'grass_sky') {
+      const top = makePixelTex('sky_top', (c, s) => {
+        speckle(c, s, '#f8fafc', '#e2e8f0', '#ffffff');
+        c.fillStyle = '#fde68a';
+        c.fillRect(0, 0, s, 2);
+        c.fillRect(0, s - 2, s, 2);
+      });
+      const side = makePixelTex('sky_side', (c, s) => {
+        speckle(c, s, '#e2e8f0', '#cbd5e1', '#f8fafc');
+        c.fillStyle = '#facc15';
+        c.fillRect(0, 2, s, 2);
+      });
+      mat = [std(side), std(side), std(top), std(side), std(side), std(side)];
     } else if (id === 'grass_desert') {
       const t = makePixelTex('sand', (c, s) => speckle(c, s, '#e5c97b', '#cfa855', '#f5e1a4'));
       mat = std(t);
@@ -75,13 +132,39 @@
     } else if (id.startsWith('path_')) {
       const colors = {
         path_village: ['#b68a5a', '#966d42', '#cc9f6d'],
+        path_cherry:  ['#f5d0d6', '#dfa9b3', '#fce7f3'],
         path_desert:  ['#c99c52', '#a87d39', '#deb56d'],
+        path_jungle:  ['#5b7a52', '#3f5a38', '#789c6d'],
+        path_ocean:   ['#bae6fd', '#7dd3fc', '#e0f2fe'],
         path_snow:    ['#94a3b8', '#708299', '#b0bece'],
+        path_crystal: ['#7e22ce', '#581c87', '#a855f7'],
         path_nether:  ['#3f3f46', '#27272a', '#52525b'],
+        path_sky:     ['#fde68a', '#eab308', '#fef9c3'],
         path_end:     ['#581c87', '#3b0764', '#7e22ce']
       };
       const [b, d, l] = colors[id] || colors.path_village;
       mat = std(makePixelTex(id, (c, s) => speckle(c, s, b, d, l)));
+    } else if (id.startsWith('bridge_')) {
+      const bCols = {
+        bridge_cherry:  ['#be123c', '#881337'],
+        bridge_jungle:  ['#78350f', '#451a03'],
+        bridge_ocean:   ['#0d9488', '#115e59'],
+        bridge_snow:    ['#7dd3fc', '#38bdf8'],
+        bridge_crystal: ['#6b21a8', '#3b0764'],
+        bridge_nether:  ['#52525b', '#27272a'],
+        bridge_sky:     ['#facc15', '#ca8a04'],
+        bridge_end:     ['#4c1d95', '#1e1b4b']
+      };
+      const [base, line] = bCols[id] || ['#bd8449', '#8c5c2d'];
+      const t = makePixelTex(id, (c, s) => {
+        c.fillStyle = base;
+        c.fillRect(0, 0, s, s);
+        c.fillStyle = line;
+        for (let y = 0; y < s; y += 4) c.fillRect(0, y, s, 1);
+        c.fillRect(7, 0, 1, 8);
+        c.fillRect(3, 8, 1, 8);
+      });
+      mat = std(t);
     } else if (id === 'boss_floor') {
       const t = makePixelTex('boss_floor', (c, s) => {
         speckle(c, s, '#334155', '#1e293b', '#475569');
@@ -129,6 +212,54 @@
         c.fillRect(3, 8, 1, 8);
       });
       mat = std(t);
+    } else if (id === 'wall_cherry') {
+      const t = makePixelTex('cherry_wall', (c, s) => {
+        speckle(c, s, '#fce7f3', '#f9a8d4', '#ffffff');
+        c.fillStyle = '#881337';
+        c.fillRect(0, 0, s, 2);
+        c.fillRect(0, s - 2, s, 2);
+        c.fillRect(0, 0, 2, s);
+        c.fillRect(s - 2, 0, 2, s);
+      });
+      mat = std(t);
+    } else if (id === 'wall_jungle') {
+      const t = makePixelTex('jungle_brick', (c, s) => {
+        speckle(c, s, '#57534e', '#44403c', '#78716c');
+        c.fillStyle = '#15803d';
+        c.fillRect(2, 2, 5, 4);
+        c.fillRect(9, 10, 5, 4);
+        c.fillStyle = '#292524';
+        c.fillRect(0, 7, s, 1);
+        c.fillRect(8, 0, 1, 8);
+      });
+      mat = std(t);
+    } else if (id === 'wall_ocean') {
+      const t = makePixelTex('ocean_brick', (c, s) => {
+        speckle(c, s, '#0f766e', '#115e59', '#2dd4bf');
+        c.fillStyle = '#67e8f9';
+        c.fillRect(0, 7, s, 1);
+        c.fillRect(7, 0, 1, 8);
+      });
+      mat = std(t, { emissive: 0x042f2e });
+    } else if (id === 'wall_crystal') {
+      const t = makePixelTex('crystal_wall', (c, s) => {
+        speckle(c, s, '#1e1b4b', '#0f172a', '#312e81');
+        c.fillStyle = '#c084fc';
+        c.fillRect(3, 3, 4, 2);
+        c.fillRect(9, 10, 5, 2);
+        c.fillStyle = '#e879f9';
+        c.fillRect(4, 3, 2, 1);
+      });
+      mat = std(t, { emissive: 0x1a0b38 });
+    } else if (id === 'wall_sky') {
+      const t = makePixelTex('sky_wall', (c, s) => {
+        speckle(c, s, '#f1f5f9', '#cbd5e1', '#ffffff');
+        c.fillStyle = '#eab308';
+        c.fillRect(0, 0, s, 2);
+        c.fillRect(0, 7, s, 1);
+        c.fillRect(0, s - 2, s, 2);
+      });
+      mat = std(t, { emissive: 0x1c1917 });
     } else if (id === 'wall_desert') {
       const t = makePixelTex('sand_brick', (c, s) => {
         speckle(c, s, '#d4a359', '#b0823d', '#ecc37b');
@@ -237,6 +368,16 @@
       mat = std(t, { emissive: isD ? 0x053a54 : 0x073b1a });
     } else if (id === 'water') {
       mat = new THREE.MeshLambertMaterial({ color: 0x2563eb, transparent: true, opacity: 0.85 });
+    } else if (id === 'water_cherry') {
+      mat = new THREE.MeshLambertMaterial({ color: 0x14b8a6, emissive: 0x064e3b, transparent: true, opacity: 0.86 });
+    } else if (id === 'water_ocean') {
+      mat = new THREE.MeshLambertMaterial({ color: 0x0284c7, emissive: 0x082f49, transparent: true, opacity: 0.88 });
+    } else if (id === 'water_ice') {
+      mat = new THREE.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, transparent: true, opacity: 0.84 });
+    } else if (id === 'water_crystal') {
+      mat = new THREE.MeshLambertMaterial({ color: 0x22d3ee, emissive: 0x581c87, transparent: true, opacity: 0.85 });
+    } else if (id === 'water_sky') {
+      mat = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, emissive: 0x7dd3fc, transparent: true, opacity: 0.72 });
     } else if (id === 'lava') {
       mat = new THREE.MeshLambertMaterial({ color: 0xea580c, emissive: 0xb91c1c });
     } else if (id === 'void') {
@@ -423,7 +564,7 @@
       const wingR = box(0.32, 0.08, 0.22, 0x2563eb, 0.26, 0.05, 0);
       body.add(wingL, wingR);
       g.add(body);
-      g.userData.anim = { hoverBody: body, wingL, wingR };
+      g.userData.anim = { hoverBody: body, hoverBaseY: 0.25, wingL, wingR };
     } else if (petId === 'golem') {
       const legL = box(0.26, 0.48, 0.26, 0xcbd5e1, -0.2, 0.24, 0);
       const legR = box(0.26, 0.48, 0.26, 0xcbd5e1, 0.2, 0.24, 0);
@@ -450,7 +591,7 @@
       const wingR = box(0.56, 0.07, 0.34, 0x4c1d95, 0.44, 0.1, 0);
       body.add(wingL, wingR);
       g.add(body);
-      g.userData.anim = { hoverBody: body, wingL, wingR };
+      g.userData.anim = { hoverBody: body, hoverBaseY: 0.25, wingL, wingR };
     }
 
     return g;
@@ -480,17 +621,123 @@
     const g = new THREE.Group();
     const sc = isBoss ? 1.7 : 1.0;
 
-    if (kind === 'slime') {
+    if (kind === 'slime' || kind === 'slime_pink' || kind === 'boss_slime') {
+      const isPink = kind === 'slime_pink' || kind === 'boss_slime';
+      const outerCol = isPink ? 0xf472b6 : 0x4ade80;
+      const innerCol = isPink ? 0xdb2777 : 0x16a34a;
+      const eyeCol = isPink ? 0x500724 : 0x14532d;
       const outer = new THREE.Mesh(
         new THREE.BoxGeometry(0.85, 0.78, 0.85),
-        new THREE.MeshLambertMaterial({ color: 0x4ade80, transparent: true, opacity: 0.75 })
+        new THREE.MeshLambertMaterial({ color: outerCol, transparent: true, opacity: 0.76 })
       );
       outer.position.y = 0.42;
       outer.castShadow = true;
       g.add(outer);
-      g.add(box(0.56, 0.52, 0.56, 0x16a34a, 0, 0.42, 0));
-      g.add(box(0.14, 0.14, 0.05, 0x14532d, -0.18, 0.5, 0.43));
-      g.add(box(0.14, 0.14, 0.05, 0x14532d, 0.18, 0.5, 0.43));
+      g.add(box(0.56, 0.52, 0.56, innerCol, 0, 0.42, 0));
+      g.add(box(0.14, 0.14, 0.05, eyeCol, -0.18, 0.5, 0.43));
+      g.add(box(0.14, 0.14, 0.05, eyeCol, 0.18, 0.5, 0.43));
+      if (isBoss) {
+        const crown = box(0.62, 0.18, 0.62, 0xfacc15, 0, 0.92, 0);
+        crown.material.emissive = new THREE.Color(0x854d0e);
+        g.add(crown);
+        g.add(box(0.14, 0.16, 0.14, 0xf43f5e, 0, 1.06, 0.25));
+      }
+    } else if (kind === 'drowned') {
+      g.add(box(0.22, 0.5, 0.22, 0x0f766e, -0.13, 0.25, 0));
+      g.add(box(0.22, 0.5, 0.22, 0x0f766e, 0.13, 0.25, 0));
+      g.add(box(0.5, 0.56, 0.28, 0x115e59, 0, 0.78, 0));
+      g.add(box(0.18, 0.18, 0.52, 0x2dd4bf, -0.34, 0.9, 0.26));
+      g.add(box(0.18, 0.18, 0.52, 0x2dd4bf, 0.34, 0.9, 0.26));
+      g.add(box(0.48, 0.48, 0.48, 0x14b8a6, 0, 1.32, 0));
+      const eL = box(0.12, 0.08, 0.05, 0x67e8f9, -0.11, 1.34, 0.24);
+      const eR = box(0.12, 0.08, 0.05, 0x67e8f9, 0.11, 1.34, 0.24);
+      eL.material.emissive = new THREE.Color(0x22d3ee);
+      eR.material.emissive = new THREE.Color(0x22d3ee);
+      g.add(eL, eR);
+    } else if (kind === 'guardian' || kind === 'boss_guardian') {
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.85;
+      const bodyCol = isBoss ? 0xe2e8f0 : 0x0d9488;
+      const spikeCol = isBoss ? 0x38bdf8 : 0xf97316;
+      bodyGrp.add(box(0.76, 0.76, 0.76, bodyCol, 0, 0, 0));
+      // Glowing cyclops eye
+      bodyGrp.add(box(0.32, 0.24, 0.06, 0xf8fafc, 0, 0.04, 0.39));
+      const pupil = box(0.14, 0.16, 0.08, isBoss ? 0x06b6d4 : 0xef4444, 0, 0.04, 0.4);
+      pupil.material.emissive = new THREE.Color(isBoss ? 0x0891b2 : 0xb91c1c);
+      bodyGrp.add(pupil);
+      // Spikes
+      const spPos = [[-0.46, 0.3, 0], [0.46, 0.3, 0], [-0.46, -0.3, 0], [0.46, -0.3, 0], [0, 0.46, 0.2], [0, 0.46, -0.2]];
+      spPos.forEach(([sx, sy, sz]) => {
+        const sp = box(0.18, 0.18, 0.18, spikeCol, sx, sy, sz);
+        sp.material.emissive = new THREE.Color(spikeCol).multiplyScalar(0.35);
+        bodyGrp.add(sp);
+      });
+      // Fin tail
+      bodyGrp.add(box(0.24, 0.24, 0.46, isBoss ? 0x94a3b8 : 0x14b8a6, 0, 0, -0.58));
+      bodyGrp.add(box(0.12, 0.46, 0.24, spikeCol, 0, 0, -0.88));
+      if (isBoss) {
+        const cr = box(0.46, 0.18, 0.46, 0xfacc15, 0, 0.56, 0);
+        cr.material.emissive = new THREE.Color(0xca8a04);
+        bodyGrp.add(cr);
+      }
+      g.add(bodyGrp);
+      g.userData.anim = { hoverBody: bodyGrp, hoverBaseY: 0.85 };
+    } else if (kind === 'golem_mob' || kind === 'boss_golem') {
+      g.add(box(0.24, 0.48, 0.24, 0x312e81, -0.18, 0.24, 0));
+      g.add(box(0.24, 0.48, 0.24, 0x312e81, 0.18, 0.24, 0));
+      g.add(box(0.74, 0.58, 0.42, 0x1e1b4b, 0, 0.78, 0));
+      const core = box(0.28, 0.28, 0.46, 0xe879f9, 0, 0.8, 0);
+      core.material.emissive = new THREE.Color(0xc026d3);
+      g.add(core);
+      g.add(box(0.2, 0.72, 0.24, 0x312e81, -0.48, 0.7, 0));
+      g.add(box(0.2, 0.72, 0.24, 0x312e81, 0.48, 0.7, 0));
+      // Amethyst shoulder crystals
+      const cL = box(0.2, 0.36, 0.2, 0xc084fc, -0.5, 1.14, 0);
+      const cR = box(0.2, 0.36, 0.2, 0xc084fc, 0.5, 1.14, 0);
+      cL.material.emissive = new THREE.Color(0x9333ea);
+      cR.material.emissive = new THREE.Color(0x9333ea);
+      g.add(cL, cR);
+      g.add(box(0.44, 0.44, 0.42, 0x1e1b4b, 0, 1.28, 0.02));
+      const eL = box(0.11, 0.08, 0.05, 0x38bdf8, -0.11, 1.32, 0.24);
+      const eR = box(0.11, 0.08, 0.05, 0x38bdf8, 0.11, 1.32, 0.24);
+      eL.material.emissive = new THREE.Color(0x0ea5e9);
+      eR.material.emissive = new THREE.Color(0x0ea5e9);
+      g.add(eL, eR);
+      if (isBoss) {
+        const cr = box(0.32, 0.46, 0.32, 0xf0abfc, 0, 1.72, 0);
+        cr.material.emissive = new THREE.Color(0xd946ef);
+        cr.rotation.y = Math.PI / 4;
+        g.add(cr);
+      }
+    } else if (kind === 'boss_knight') {
+      const body = new THREE.Group();
+      body.position.y = 0.25;
+      body.add(box(0.24, 0.55, 0.24, 0xe2e8f0, -0.15, 0.28, 0));
+      body.add(box(0.24, 0.55, 0.24, 0xe2e8f0, 0.15, 0.28, 0));
+      body.add(box(0.58, 0.62, 0.34, 0xfacc15, 0, 0.85, 0));
+      body.add(box(0.5, 0.72, 0.08, 0xdc2626, 0, 0.68, -0.22)); // Royal crimson cape
+      body.add(box(0.2, 0.52, 0.22, 0xfde047, -0.4, 0.85, 0));
+      body.add(box(0.2, 0.52, 0.22, 0xfde047, 0.4, 0.85, 0));
+      // Golden greatsword
+      const sw = box(0.12, 1.05, 0.08, 0xfef08a, 0.52, 1.15, 0.28);
+      sw.material.emissive = new THREE.Color(0xeab308);
+      body.add(sw);
+      // Helmet & glowing cyan visor
+      body.add(box(0.52, 0.52, 0.52, 0xf8fafc, 0, 1.42, 0));
+      const visor = box(0.38, 0.11, 0.06, 0x38bdf8, 0, 1.44, 0.27);
+      visor.material.emissive = new THREE.Color(0x0ea5e9);
+      body.add(visor);
+      const crest = box(0.14, 0.32, 0.44, 0xfacc15, 0, 1.78, 0);
+      crest.material.emissive = new THREE.Color(0xca8a04);
+      body.add(crest);
+      // Celestial wings!
+      const wingL = box(1.05, 0.44, 0.08, 0xfef9c3, -0.78, 1.08, -0.18);
+      const wingR = box(1.05, 0.44, 0.08, 0xfef9c3, 0.78, 1.08, -0.18);
+      wingL.material.emissive = new THREE.Color(0xfacc15).multiplyScalar(0.3);
+      wingR.material.emissive = new THREE.Color(0xfacc15).multiplyScalar(0.3);
+      body.add(wingL, wingR);
+      g.add(body);
+      g.userData.anim = { hoverBody: body, hoverBaseY: 0.25, wingL, wingR };
     } else if (kind === 'zombie' || kind === 'boss_zombie') {
       g.add(box(0.22, 0.5, 0.22, 0x3b4cca, -0.13, 0.25, 0));
       g.add(box(0.22, 0.5, 0.22, 0x3b4cca, 0.13, 0.25, 0));
@@ -511,14 +758,21 @@
       g.add(box(0.11, 0.1, 0.05, 0x0f172a, -0.11, 1.35, 0.23));
       g.add(box(0.11, 0.1, 0.05, 0x0f172a, 0.11, 1.35, 0.23));
       if (isBoss) g.add(box(0.5, 0.15, 0.5, 0xfde047, 0, 1.6, 0));
-    } else if (kind === 'spider') {
-      g.add(box(0.68, 0.42, 0.78, 0x1e293b, 0, 0.36, 0));
+    } else if (kind === 'spider' || kind === 'boss_spider') {
+      g.add(box(0.68, 0.42, 0.78, isBoss ? 0x14532d : 0x1e293b, 0, 0.36, 0));
       for (let i = -1; i <= 1; i++) {
         g.add(box(0.44, 0.1, 0.1, 0x0f172a, -0.5, 0.22, i * 0.25));
         g.add(box(0.44, 0.1, 0.1, 0x0f172a, 0.5, 0.22, i * 0.25));
       }
-      g.add(box(0.1, 0.09, 0.04, 0xef4444, -0.16, 0.4, 0.4));
-      g.add(box(0.1, 0.09, 0.04, 0xef4444, 0.16, 0.4, 0.4));
+      const eL = box(0.12, 0.1, 0.05, 0xef4444, -0.16, 0.4, 0.4);
+      const eR = box(0.12, 0.1, 0.05, 0xef4444, 0.16, 0.4, 0.4);
+      eL.material.emissive = new THREE.Color(0xb91c1c);
+      eR.material.emissive = new THREE.Color(0xb91c1c);
+      g.add(eL, eR);
+      if (isBoss) {
+        g.add(box(0.44, 0.18, 0.44, 0xfacc15, 0, 0.66, 0.1));
+        g.add(box(0.56, 0.22, 0.34, 0x16a34a, 0, 0.48, -0.25));
+      }
     } else if (kind === 'creeper' || kind === 'boss_creeper') {
       g.add(box(0.22, 0.34, 0.22, 0x15803d, -0.14, 0.17, 0.14));
       g.add(box(0.22, 0.34, 0.22, 0x15803d, 0.14, 0.17, 0.14));
@@ -583,7 +837,7 @@
       const wingR = box(1.35, 0.1, 0.76, 0x4c1d95, 1.0, 0.2, 0);
       body.add(wingL, wingR);
       g.add(body);
-      g.userData.anim = { hoverBody: body, wingL, wingR };
+      g.userData.anim = { hoverBody: body, hoverBaseY: 1.4, wingL, wingR };
     }
 
     g.scale.setScalar(sc);
@@ -593,7 +847,50 @@
   // ==================== 3D WORLD PROPS ====================
   function createTreeMesh(biomeId) {
     const g = new THREE.Group();
-    if (biomeId === 'desert') {
+    if (biomeId === 'cherry') {
+      // Iconic Minecraft Cherry Blossom Tree!
+      g.add(box(0.36, 0.95, 0.36, 0x4a202a, 0, 0.47, 0));
+      g.add(box(0.3, 0.45, 0.3, 0x4a202a, 0.16, 1.05, 0.08));
+      g.add(box(1.38, 0.72, 1.38, 0xf472b6, 0.1, 1.48, 0.05));
+      g.add(box(1.06, 0.54, 1.06, 0xf9a8d4, 0.05, 2.02, 0));
+      g.add(box(0.65, 0.32, 0.65, 0xfce7f3, 0.05, 2.38, 0));
+    } else if (biomeId === 'jungle') {
+      // Tall Rainforest Tree with hanging vines!
+      g.add(box(0.46, 1.45, 0.46, 0x5c3a1e, 0, 0.72, 0));
+      g.add(box(1.42, 0.76, 1.42, 0x15803d, 0, 1.72, 0));
+      g.add(box(1.05, 0.52, 1.05, 0x22c55e, 0, 2.28, 0));
+      // Hanging jungle vines
+      g.add(box(0.1, 0.85, 0.1, 0x16a34a, -0.62, 1.05, 0.4));
+      g.add(box(0.1, 0.95, 0.1, 0x16a34a, 0.58, 1.0, -0.35));
+      g.add(box(0.22, 0.24, 0.22, 0xd97706, 0.3, 1.15, 0)); // Cocoa pod
+    } else if (biomeId === 'ocean') {
+      // Vibrant Glowing 3D Coral Reef Pillar!
+      g.add(box(0.45, 0.95, 0.45, 0xf43f5e, 0, 0.47, 0));
+      g.add(box(0.3, 0.72, 0.3, 0xfb7185, 0.35, 0.75, 0.1));
+      g.add(box(0.32, 0.82, 0.32, 0x38bdf8, -0.32, 0.62, -0.12));
+      const tip = box(0.28, 0.28, 0.28, 0xfde047, 0, 1.08, 0);
+      tip.material.emissive = new THREE.Color(0xeab308);
+      g.add(tip);
+    } else if (biomeId === 'crystal') {
+      // Glowing Amethyst Crystal Cluster!
+      const s1 = box(0.44, 1.65, 0.44, 0xa855f7, 0, 0.82, 0);
+      s1.material.emissive = new THREE.Color(0x7e22ce);
+      const s2 = box(0.32, 1.1, 0.32, 0xe879f9, 0.34, 0.55, 0.15);
+      s2.material.emissive = new THREE.Color(0xc026d3);
+      s2.rotation.z = -0.28;
+      const s3 = box(0.3, 0.95, 0.3, 0x38bdf8, -0.32, 0.48, -0.15);
+      s3.material.emissive = new THREE.Color(0x0284c7);
+      s3.rotation.z = 0.26;
+      g.add(s1, s2, s3);
+    } else if (biomeId === 'sky') {
+      // Celestial Golden Sun-Tree!
+      g.add(box(0.36, 1.05, 0.36, 0xf8fafc, 0, 0.52, 0));
+      const l1 = box(1.25, 0.72, 1.25, 0xfacc15, 0, 1.38, 0);
+      l1.material.emissive = new THREE.Color(0x854d0e);
+      const l2 = box(0.88, 0.52, 0.88, 0xfef08a, 0, 1.94, 0);
+      l2.material.emissive = new THREE.Color(0xa16207);
+      g.add(l1, l2);
+    } else if (biomeId === 'desert') {
       const c = box(0.62, 1.8, 0.62, 0x16a34a, 0, 0.9, 0);
       g.add(c);
       g.add(box(0.32, 0.26, 0.32, 0x15803d, 0.44, 1.05, 0));
@@ -805,6 +1102,119 @@
       const fire = box(0.95, 0.95, 0.95, 0xf97316, 0, 3.9, 0);
       fire.material.emissive = new THREE.Color(0xea580c);
       g.add(fire);
+    } else if (type === 'cherry_pagoda') {
+      // 3-Tier Japanese Sakura Pagoda!
+      g.add(box(2.2, 1.1, 2.2, 0xfce7f3, 0, 0.55, 0));
+      g.add(box(2.8, 0.26, 2.8, 0xbe123c, 0, 1.2, 0));
+      g.add(box(1.6, 0.95, 1.6, 0xfce7f3, 0, 1.8, 0));
+      g.add(box(2.15, 0.24, 2.15, 0xbe123c, 0, 2.38, 0));
+      g.add(box(1.0, 0.7, 1.0, 0xfce7f3, 0, 2.85, 0));
+      g.add(box(1.45, 0.22, 1.45, 0x9f1239, 0, 3.3, 0));
+      const spire = box(0.18, 0.7, 0.18, 0xfacc15, 0, 3.75, 0);
+      spire.material.emissive = new THREE.Color(0xca8a04);
+      const win = box(0.65, 0.55, 0.08, 0xfef08a, 0, 0.55, 1.12);
+      win.material.emissive = new THREE.Color(0xfacc15);
+      g.add(spire, win);
+    } else if (type === 'cherry_torii') {
+      // Iconic Crimson Torii Gate!
+      g.add(box(0.28, 2.4, 0.28, 0xdc2626, -1.05, 1.2, 0));
+      g.add(box(0.28, 2.4, 0.28, 0xdc2626, 1.05, 1.2, 0));
+      g.add(box(2.6, 0.22, 0.34, 0xdc2626, 0, 2.0, 0));
+      g.add(box(3.1, 0.28, 0.42, 0x1e293b, 0, 2.48, 0));
+      g.add(box(0.24, 0.45, 0.28, 0xfacc15, 0, 2.22, 0));
+    } else if (type === 'jungle_temple') {
+      // Stepped Mossy Jungle Ziggurat!
+      const jm = getBlockMaterial('wall_jungle');
+      g.add(box(3.2, 0.8, 3.2, jm, 0, 0.4, 0));
+      g.add(box(2.3, 0.8, 2.3, jm, 0, 1.2, 0));
+      g.add(box(1.4, 0.8, 1.4, jm, 0, 2.0, 0));
+      const altar = box(0.75, 0.75, 0.75, 0x10b981, 0, 2.78, 0);
+      altar.material.emissive = new THREE.Color(0x059669);
+      g.add(altar);
+      g.userData.crystal = altar;
+      g.userData.crystalBaseY = 2.85;
+    } else if (type === 'jungle_totem') {
+      g.add(box(0.8, 2.6, 0.8, 0xca8a04, 0, 1.3, 0));
+      g.add(box(1.5, 0.35, 0.32, 0xeab308, 0, 1.65, 0));
+      const eL = box(0.18, 0.16, 0.08, 0x4ade80, -0.2, 2.15, 0.42);
+      const eR = box(0.18, 0.16, 0.08, 0x4ade80, 0.2, 2.15, 0.42);
+      eL.material.emissive = new THREE.Color(0x22c55e);
+      eR.material.emissive = new THREE.Color(0x22c55e);
+      g.add(eL, eR);
+    } else if (type === 'ocean_monument') {
+      // Prismarine Atlantis Monument Arch!
+      const om = getBlockMaterial('wall_ocean');
+      g.add(box(0.65, 2.4, 0.65, om, -1.1, 1.2, 0));
+      g.add(box(0.65, 2.4, 0.65, om, 1.1, 1.2, 0));
+      g.add(box(3.0, 0.65, 0.8, om, 0, 2.55, 0));
+      const l1 = box(0.48, 0.48, 0.48, 0x67e8f9, -1.1, 2.95, 0);
+      const l2 = box(0.48, 0.48, 0.48, 0x67e8f9, 1.1, 2.95, 0);
+      l1.material.emissive = new THREE.Color(0x22d3ee);
+      l2.material.emissive = new THREE.Color(0x22d3ee);
+      g.add(l1, l2);
+    } else if (type === 'ocean_lighthouse') {
+      const om = getBlockMaterial('wall_ocean');
+      g.add(box(1.4, 2.8, 1.4, om, 0, 1.4, 0));
+      g.add(box(1.7, 0.32, 1.7, 0x0f766e, 0, 2.9, 0));
+      const beacon = box(0.76, 0.76, 0.76, 0x67e8f9, 0, 3.65, 0);
+      beacon.material.emissive = new THREE.Color(0x06b6d4);
+      beacon.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+      g.add(beacon);
+      g.userData.crystal = beacon;
+      g.userData.crystalBaseY = 3.65;
+    } else if (type === 'ice_spire') {
+      // Towering Frozen Ice Crystal Spire!
+      g.add(box(1.6, 1.5, 1.6, 0xbae6fd, 0, 0.75, 0));
+      g.add(box(1.1, 1.6, 1.1, 0x7dd3fc, 0, 2.2, 0));
+      g.add(box(0.6, 1.2, 0.6, 0xe0f2fe, 0, 3.5, 0));
+      const frost = box(0.58, 0.58, 0.58, 0x38bdf8, 0, 4.5, 0);
+      frost.material.emissive = new THREE.Color(0x0ea5e9);
+      frost.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+      g.add(frost);
+      g.userData.crystal = frost;
+      g.userData.crystalBaseY = 4.5;
+    } else if (type === 'crystal_geode') {
+      // Levitating Geode Prism Shrine!
+      const cm = getBlockMaterial('wall_crystal');
+      g.add(box(1.8, 0.5, 1.8, cm, 0, 0.25, 0));
+      g.add(box(0.55, 1.8, 0.55, 0x9333ea, -0.75, 1.1, -0.5));
+      g.add(box(0.55, 1.6, 0.55, 0xc084fc, 0.75, 1.0, 0.5));
+      const prism = box(0.85, 0.85, 0.85, 0xf0abfc, 0, 2.6, 0);
+      prism.material.emissive = new THREE.Color(0xd946ef);
+      prism.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+      g.add(prism);
+      g.userData.crystal = prism;
+      g.userData.crystalBaseY = 2.6;
+    } else if (type === 'crystal_arch') {
+      const p1 = box(0.55, 2.5, 0.55, 0x7e22ce, -1.0, 1.25, 0);
+      const p2 = box(0.55, 2.5, 0.55, 0x7e22ce, 1.0, 1.25, 0);
+      const top = box(2.6, 0.55, 0.6, 0xa855f7, 0, 2.65, 0);
+      p1.material.emissive = new THREE.Color(0x581c87);
+      p2.material.emissive = new THREE.Color(0x581c87);
+      top.material.emissive = new THREE.Color(0x9333ea);
+      g.add(p1, p2, top);
+    } else if (type === 'sky_temple') {
+      // Celestial Marble & Gold Sun Temple!
+      const sm = getBlockMaterial('wall_sky');
+      g.add(box(3.2, 0.4, 2.4, sm, 0, 0.2, 0));
+      g.add(box(0.36, 2.0, 0.36, 0xf8fafc, -1.2, 1.4, -0.8));
+      g.add(box(0.36, 2.0, 0.36, 0xf8fafc, 1.2, 1.4, -0.8));
+      g.add(box(0.36, 2.0, 0.36, 0xf8fafc, -1.2, 1.4, 0.8));
+      g.add(box(0.36, 2.0, 0.36, 0xf8fafc, 1.2, 1.4, 0.8));
+      g.add(box(3.4, 0.42, 2.6, getBlockMaterial('gold_block'), 0, 2.55, 0));
+      const dome = box(1.5, 0.85, 1.5, 0xfef08a, 0, 3.15, 0);
+      dome.material.emissive = new THREE.Color(0xeab308);
+      g.add(dome);
+    } else if (type === 'sky_obelisk') {
+      const sm = getBlockMaterial('wall_sky');
+      g.add(box(1.3, 0.5, 1.3, getBlockMaterial('gold_block'), 0, 0.25, 0));
+      g.add(box(0.85, 3.2, 0.85, sm, 0, 2.0, 0));
+      const star = box(0.7, 0.7, 0.7, 0xfde047, 0, 4.25, 0);
+      star.material.emissive = new THREE.Color(0xf59e0b);
+      star.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+      g.add(star);
+      g.userData.crystal = star;
+      g.userData.crystalBaseY = 4.25;
     } else if (type === 'end_spire') {
       // Towering Obsidian Pillar with Floating Glowing End Crystal!
       g.add(box(1.2, 4.2, 1.2, 0x1e1b4b, 0, 2.1, 0));
@@ -822,7 +1232,16 @@
   function createTrapMesh(biomeId) {
     const g = new THREE.Group();
     const base = box(0.92, 0.08, 0.92, 0x334155, 0, 0.04, 0);
-    const activeCol = biomeId === 'snow' ? 0x38bdf8 : biomeId === 'end' ? 0xd946ef : 0xef4444;
+    const trapColors = {
+      cherry: 0xf472b6,
+      jungle: 0x22c55e,
+      ocean: 0x06b6d4,
+      snow: 0x38bdf8,
+      crystal: 0xc084fc,
+      sky: 0xfacc15,
+      end: 0xd946ef
+    };
+    const activeCol = trapColors[biomeId] || 0xef4444;
     const spikes = new THREE.Group();
     const coords = [[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]];
     coords.forEach(([sx, sz]) => {

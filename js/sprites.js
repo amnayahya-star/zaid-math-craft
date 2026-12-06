@@ -437,12 +437,80 @@
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.fillRect(2.5 * u, 13.8 * u - bounce, 11 * u, 2 * u);
 
-    if (kind === 'slime') {
-      px(ctx, 2.5 * u, 5 * u, 11 * u, 9 * u, '#4ade80');
-      px(ctx, 3.8 * u, 6.2 * u, 8.4 * u, 6.6 * u, '#22c55e');
-      px(ctx, 4.5 * u, 8 * u, 2 * u, 2 * u, '#14532d');
-      px(ctx, 9.5 * u, 8 * u, 2 * u, 2 * u, '#14532d');
-      px(ctx, 7 * u, 10.5 * u, 2 * u, 1.3 * u, '#14532d');
+    if (kind === 'slime' || kind === 'slime_pink' || kind === 'boss_slime') {
+      const isPink = kind === 'slime_pink' || kind === 'boss_slime';
+      px(ctx, 2.5 * u, 5 * u, 11 * u, 9 * u, isPink ? '#f472b6' : '#4ade80');
+      px(ctx, 3.8 * u, 6.2 * u, 8.4 * u, 6.6 * u, isPink ? '#db2777' : '#22c55e');
+      px(ctx, 4.5 * u, 8 * u, 2 * u, 2 * u, isPink ? '#500724' : '#14532d');
+      px(ctx, 9.5 * u, 8 * u, 2 * u, 2 * u, isPink ? '#500724' : '#14532d');
+      px(ctx, 7 * u, 10.5 * u, 2 * u, 1.3 * u, isPink ? '#500724' : '#14532d');
+      if (isBoss) {
+        px(ctx, 4 * u, 3 * u, 8 * u, 2 * u, '#facc15');
+        px(ctx, 4.5 * u, 1.6 * u, 1.6 * u, 1.6 * u, '#facc15');
+        px(ctx, 7.2 * u, 1.2 * u, 1.6 * u, 2 * u, '#f43f5e');
+        px(ctx, 9.9 * u, 1.6 * u, 1.6 * u, 1.6 * u, '#facc15');
+      }
+    } else if (kind === 'drowned') {
+      px(ctx, 4.5 * u, 10.5 * u, 3 * u, 4 * u, '#0f766e');
+      px(ctx, 8.5 * u, 10.5 * u, 3 * u, 4 * u, '#0f766e');
+      px(ctx, 4 * u, 6.2 * u, 8 * u, 4.6 * u, '#115e59');
+      px(ctx, 1.8 * u, 6.6 * u, 2.4 * u, 3.6 * u, '#2dd4bf');
+      px(ctx, 11.8 * u, 6.6 * u, 2.4 * u, 3.6 * u, '#2dd4bf');
+      px(ctx, 3.8 * u, 1.2 * u, 8.4 * u, 5.4 * u, '#14b8a6');
+      px(ctx, 5.2 * u, 3.3 * u, 1.8 * u, 1.2 * u, '#67e8f9');
+      px(ctx, 9 * u, 3.3 * u, 1.8 * u, 1.2 * u, '#67e8f9');
+      px(ctx, 6.4 * u, 5 * u, 3.2 * u, 0.9 * u, '#134e4a');
+    } else if (kind === 'guardian' || kind === 'boss_guardian') {
+      const bodyCol = isBoss ? '#e2e8f0' : '#0d9488';
+      const darkCol = isBoss ? '#94a3b8' : '#0f766e';
+      const spikeCol = isBoss ? '#38bdf8' : '#f97316';
+      // Spikes around body
+      px(ctx, 1.4 * u, 3.4 * u, 2.4 * u, 2.4 * u, spikeCol);
+      px(ctx, 12.2 * u, 3.4 * u, 2.4 * u, 2.4 * u, spikeCol);
+      px(ctx, 1.4 * u, 10.2 * u, 2.4 * u, 2.4 * u, spikeCol);
+      px(ctx, 12.2 * u, 10.2 * u, 2.4 * u, 2.4 * u, spikeCol);
+      px(ctx, 6.8 * u, 1.2 * u, 2.4 * u, 2.2 * u, spikeCol);
+      // Cubic guardian body
+      px(ctx, 3.2 * u, 3.2 * u, 9.6 * u, 9.6 * u, bodyCol);
+      px(ctx, 3.2 * u, 10.6 * u, 9.6 * u, 2.2 * u, darkCol);
+      // Giant cyclops eye
+      px(ctx, 5.2 * u, 6 * u, 5.6 * u, 3.6 * u, '#f8fafc');
+      px(ctx, 6.8 * u, 6.6 * u, 2.4 * u, 2.4 * u, isBoss ? '#06b6d4' : '#ef4444');
+      px(ctx, 7.5 * u, 7.2 * u, 1 * u, 1.2 * u, '#0f172a');
+      if (isBoss) {
+        px(ctx, 4.5 * u, 1.5 * u, 7 * u, 1.8 * u, '#facc15');
+      }
+    } else if (kind === 'golem_mob' || kind === 'boss_golem') {
+      px(ctx, 4.2 * u, 10.4 * u, 2.8 * u, 4 * u, '#312e81');
+      px(ctx, 9 * u, 10.4 * u, 2.8 * u, 4 * u, '#312e81');
+      px(ctx, 2.2 * u, 5.4 * u, 11.6 * u, 5.4 * u, '#1e1b4b');
+      px(ctx, 0.8 * u, 5.6 * u, 2.2 * u, 6.8 * u, '#312e81');
+      px(ctx, 13 * u, 5.6 * u, 2.2 * u, 6.8 * u, '#312e81');
+      // Glowing amethyst core & shoulder shards
+      px(ctx, 6.2 * u, 6.6 * u, 3.6 * u, 3.2 * u, '#e879f9');
+      px(ctx, 1.2 * u, 3.4 * u, 2 * u, 2.6 * u, '#c084fc');
+      px(ctx, 12.8 * u, 3.4 * u, 2 * u, 2.6 * u, '#c084fc');
+      // Head
+      px(ctx, 5 * u, 1.2 * u, 6 * u, 4.4 * u, '#1e1b4b');
+      px(ctx, 5.8 * u, 2.8 * u, 1.4 * u, 1 * u, '#38bdf8');
+      px(ctx, 8.8 * u, 2.8 * u, 1.4 * u, 1 * u, '#38bdf8');
+      if (isBoss) {
+        px(ctx, 6.4 * u, -0.8 * u, 3.2 * u, 2.4 * u, '#f0abfc');
+      }
+    } else if (kind === 'boss_knight') {
+      const flap = Math.sin(animTime * 0.009) * 1.6 * u;
+      // Celestial Golden Wings!
+      px(ctx, 0.2 * u, 4.2 * u + flap, 4.2 * u, 5 * u, '#fef9c3');
+      px(ctx, 11.6 * u, 4.2 * u + flap, 4.2 * u, 5 * u, '#fef9c3');
+      // Cape + Legs + Golden Armor
+      px(ctx, 4.5 * u, 10.5 * u, 3 * u, 4 * u, '#e2e8f0');
+      px(ctx, 8.5 * u, 10.5 * u, 3 * u, 4 * u, '#e2e8f0');
+      px(ctx, 4 * u, 6.0 * u, 8 * u, 4.8 * u, '#facc15');
+      px(ctx, 5.4 * u, 7.2 * u, 5.2 * u, 2.6 * u, '#dc2626');
+      // Helmet & Glowing Cyan Visor + Crest
+      px(ctx, 4 * u, 1.2 * u, 8 * u, 5 * u, '#f8fafc');
+      px(ctx, 5 * u, 3.2 * u, 6 * u, 1.2 * u, '#38bdf8');
+      px(ctx, 6.8 * u, -0.6 * u, 2.4 * u, 2.2 * u, '#facc15');
     } else if (kind === 'zombie' || kind === 'boss_zombie') {
       px(ctx, 4.5 * u, 10.5 * u, 3 * u, 4 * u, '#3b4cca');
       px(ctx, 8.5 * u, 10.5 * u, 3 * u, 4 * u, '#3b4cca');
@@ -473,17 +541,20 @@
         px(ctx, 4 * u, 0 * u, 8 * u, 1.5 * u, '#fde047');
         px(ctx, 7.2 * u, 0.2 * u, 1.6 * u, 1.2 * u, '#38bdf8');
       }
-    } else if (kind === 'spider') {
+    } else if (kind === 'spider' || kind === 'boss_spider') {
       // Legs
       for (let i = 0; i < 3; i++) {
         px(ctx, 1 * u, (6.5 + i * 2) * u, 3.5 * u, 1.2 * u, '#1e293b');
         px(ctx, 11.5 * u, (6.5 + i * 2) * u, 3.5 * u, 1.2 * u, '#1e293b');
       }
-      px(ctx, 3.8 * u, 5.5 * u, 8.4 * u, 7 * u, '#334155');
+      px(ctx, 3.8 * u, 5.5 * u, 8.4 * u, 7 * u, isBoss ? '#14532d' : '#334155');
       px(ctx, 5 * u, 7.5 * u, 1.6 * u, 1.4 * u, '#ef4444');
       px(ctx, 9.4 * u, 7.5 * u, 1.6 * u, 1.4 * u, '#ef4444');
       px(ctx, 6.8 * u, 7.9 * u, 1 * u, 1 * u, '#ef4444');
       px(ctx, 8.2 * u, 7.9 * u, 1 * u, 1 * u, '#ef4444');
+      if (isBoss) {
+        px(ctx, 4.8 * u, 3.6 * u, 6.4 * u, 2 * u, '#facc15');
+      }
     } else if (kind === 'creeper' || kind === 'boss_creeper') {
       const green = isBoss ? '#16a34a' : '#22c55e';
       const dark = '#14532d';

@@ -208,7 +208,7 @@
 
     const bName = I18n.biomeName(biome.id);
     const bossName = I18n.biomeBossName(biome.id);
-    el('hud-biome-name').textContent = bName;
+    el('hud-biome-name').textContent = `${biome.icon} ${bName}`;
     el('hud-biome-tables').textContent = biome.tablesLabel;
     el('hud-biome-dot').style.background = biome.color;
 
@@ -244,19 +244,36 @@
     const grid = el('biomes-grid');
     grid.innerHTML = '';
 
+    const summaryEl = el('biomes-progress-summary');
+    if (summaryEl) {
+      const unlockedCount = CraftMath.Data.BIOMES.filter(b => state.unlockedBiomes.includes(b.id)).length;
+      const defeatedCount = CraftMath.Data.BIOMES.filter(b => state.defeatedBosses.includes(b.id)).length;
+      summaryEl.textContent = t('map_progress_summary', { u: unlockedCount, d: defeatedCount });
+    }
+
     CraftMath.Data.BIOMES.forEach(b => {
       const unlocked = state.unlockedBiomes.includes(b.id);
       const defeated = state.defeatedBosses.includes(b.id);
       const isCurrent = state.currentBiomeId === b.id;
+      const tableNum = b.tables[0];
+      const st = (state.tableStats && state.tableStats[tableNum]) || { correct: 0, attempts: 0 };
+      const masteryPct = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) + '%' : t('table_new');
 
       const card = document.createElement('div');
-      card.className = 'biome-card' + (isCurrent ? ' current' : '') + (!unlocked ? ' locked' : '');
+      card.className = 'biome-card' + (isCurrent ? ' current' : '') + (defeated ? ' cleared' : '') + (!unlocked ? ' locked' : '');
+      card.style.setProperty('--biome-accent', b.color);
       card.innerHTML = `
+        <div class="biome-card-banner" style="background:${b.bgStage}">
+          <span class="biome-stage-pill">${t('biome_stage_lbl', { n: b.stageNum || (b.index + 1) })}</span>
+          <span class="biome-tables-hero" dir="ltr">${b.tablesLabel}</span>
+        </div>
         <div class="biome-card-top">
           <div class="biome-swatch" style="background:${b.color}">${b.icon}</div>
-          <span class="biome-tables-tag" dir="ltr">${b.tablesLabel}</span>
+          <div class="biome-title-col">
+            <h3>${I18n.biomeName(b.id)} ${defeated ? '👑' : ''}</h3>
+            <div class="biome-mastery-chip">${t('biome_mastery_lbl', { tbl: b.tablesLabel, pct: masteryPct })}</div>
+          </div>
         </div>
-        <h3>${I18n.biomeName(b.id)} ${defeated ? '👑' : ''}</h3>
         <div class="biome-meta">${t('biome_boss_lbl', { boss: I18n.biomeBossName(b.id) })}</div>
       `;
 

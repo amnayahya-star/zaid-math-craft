@@ -1,4 +1,4 @@
-// Game Data: 5 Biomes + Quests, Shop Items, Skins, XP/Levels, Achievements, Build Blocks, Save State & Adaptive Math
+// Game Data: 10 Unique Biomes (×1 to ×10) + Quests, Shop Items, Skins, XP/Levels, Achievements, Build Blocks, Save State & Adaptive Math
 (function () {
   const CraftMath = (window.CraftMath = window.CraftMath || {});
 
@@ -168,6 +168,22 @@
       check: s => Object.values(s.tableStats || {}).some(st => st.attempts >= 6 && st.correct / st.attempts >= 0.85)
     },
     {
+      id: 'halfway_hero',
+      icon: '🌟',
+      title: 'نصف الطريق للأسطورة',
+      desc: 'اهزم زعماء 5 عوالم مختلفة في رحلة جدول الضرب',
+      rewardXp: 90,
+      check: s => (s.defeatedBosses || []).length >= 5
+    },
+    {
+      id: 'world_collector',
+      icon: '👑',
+      title: 'إمبراطور العوالم العشرة',
+      desc: 'اهزم جميع زعماء العوالم العشرة (×1 إلى ×10)!',
+      rewardXp: 200,
+      check: s => (s.defeatedBosses || []).length >= 10
+    },
+    {
       id: 'dragon_slayer',
       icon: '🐉',
       title: 'قاهر تنين الإندر',
@@ -182,13 +198,13 @@
     return rows.map(r => r.padEnd(26, r[r.length - 1]).slice(0, 26));
   }
 
-  // MAP 1: VILLAGE — Winding river with 2 bridges (North & South), central village pond, cozy clearing & NE fortress
+  // MAP 1: VILLAGE (×1) — Winding river with 2 bridges (North & South), central village pond, cozy clearing & NE fortress
   const MAP_VILLAGE = makeMap([
     'TTTTTTTTTTTTTTT###########',
     'T...P........WT#BBBBBBBB##',
     'T..PPP..T....WT#B......B##',
-    'T..P..P...P..RRPB......B##',
-    'T..P..PPPPPP.RRPG......B##',
+    'T..P..P...P..RRG.......B##',
+    'T..P..PPPPPP.RRG.......B##',
     'T..P....WW.P.WT#B......B##',
     'T..P....WW.P.WT#B......B##',
     'T..PPPPPPP.P.WT###########',
@@ -202,7 +218,27 @@
     'TTTTTTTTTTTTTWTTTTTTTTTTTT'
   ]);
 
-  // MAP 2: DESERT — Western Oasis Lake, Twin-Path Sandstone Temple Ruins Labyrinth, SE Stepped Pyramid Arena
+  // MAP 2: CHERRY BLOSSOM VALLEY (×2) — Central Koi Island ringed by turquoise water, Sakura bridges & Eastern Pagoda Sanctuary
+  const MAP_CHERRY = makeMap([
+    'TTTTTTTTTTTTTTTT##########',
+    'T....P...T.....T#BBBBBBBB#',
+    'T..PPP.WWWWW...T#B......B#',
+    'T..P..WWWWWWW..T#B......B#',
+    'T..P.WW.....WW.T#B......B#',
+    'T..P.RR.PPP.RR..G.......B#',
+    'T..PPP..P.P..PPPG.......B#',
+    'T..P.RR.PPP.RR..#B......B#',
+    'T..P.WW.....WW.T#B......B#',
+    'T..P..WWWRWWW..T#B......B#',
+    'T..PPP.WWRWW...T#BBBBBBBB#',
+    'T....P...P.....T##########',
+    'T..T.PPPPP..PPPP.........T',
+    'T........PPPP..T....P....T',
+    'T....T..............P....T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT'
+  ]);
+
+  // MAP 3: DESERT (×3) — Western Oasis Lake, Twin-Path Sandstone Temple Ruins Labyrinth, SE Stepped Pyramid Arena
   const MAP_DESERT = makeMap([
     '##########################',
     '#..T.....#.........#.....#',
@@ -222,7 +258,47 @@
     '##########################'
   ]);
 
-  // MAP 3: SNOW — 4 Separate Frozen Islands over an Icy Sea connected by Cross Ice Bridges!
+  // MAP 4: ANCIENT JUNGLE TEMPLE (×4) — Deep Rainforest, Central Mossy Ruins, Emerald River Bridges & NE Ziggurat Arena
+  const MAP_JUNGLE = makeMap([
+    'TTTTTTTTTTTTTTTT##########',
+    'T...P....T....WT#BBBBBBBB#',
+    'T..PPP.......WWT#B......B#',
+    'T..P..#..#..WW.T#B......B#',
+    'T..P..#PP#..RR.PG.......B#',
+    'T..PPPP..PPPRR.PG.......B#',
+    'T.....#..#..WW.T#B......B#',
+    'T.TT....P...WW.T#BBBBBBBB#',
+    'T.WWWWWWPWWWW..###########',
+    'T.WWWWWWRWWWW............T',
+    'T...P...R...P...PPPPPP...T',
+    'T..PPP..P..PPP..P....P.T.T',
+    'T..P..PPPPP..PPPP..T.P...T',
+    'T..P.........P.......P...T',
+    'T.....T..........T.......T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT'
+  ]);
+
+  // MAP 5: CORAL ATLANTIS KINGDOM (×5) — Four Sunlit Coral Atolls over Sapphire Ocean linked by Grand Bridges & Atlantis Palace
+  const MAP_OCEAN = makeMap([
+    'WWWWWWWWWWWWWWWWWWWWWWWWWW',
+    'W..TTTT..WWWWWW..TTTTTT..W',
+    'W.T....T.WWWWWW.T......T.W',
+    'W..PPPP..RRRRRR..PPPPPP..W',
+    'W..P..P..RRRRRR..P....P..W',
+    'W..P..P..WWWWWW..P.TT.P..W',
+    'W..PPPP..WWWWWW..PPPPPP..W',
+    'W...RR...WWWWWW....RR....W',
+    'WWWWWRWWWWWWWWWWWWWRWWWWWW',
+    'W...RR...WWWWWW.###G#####W',
+    'W..PPPP..WWWWWW.#BBBBBBB#W',
+    'W.TP..PT.WWWWWW.#B.....B#W',
+    'W..PPPP..RRRRRRRG......B#W',
+    'W.T....T.WWWWWW.#B.....B#W',
+    'W..TTTT..WWWWWW.#BBBBBBB#W',
+    'WWWWWWWWWWWWWWWWWWWWWWWWWW'
+  ]);
+
+  // MAP 6: SNOW (×6) — 4 Separate Frozen Islands over an Icy Sea connected by Cross Ice Bridges!
   const MAP_SNOW = makeMap([
     'WWWWWWWWWWWWWWWWWWWWWWWWWW',
     'WTTTTTTTTTWWWWWTTTTTTTTTTW',
@@ -242,7 +318,27 @@
     'WWWWWWWWWWWWWWWWWWWWWWWWWW'
   ]);
 
-  // MAP 4: NETHER — Suspended Nether Fortress Bridges & Platforms over a Blazing Sea of Lava!
+  // MAP 7: AMETHYST CRYSTAL CAVERNS (×7) — Glowing Underground Geode Halls, Crystal Lagoons & NE Amethyst Chamber
+  const MAP_CRYSTAL = makeMap([
+    '##########################',
+    '#..T...#..T...T..#BBBBBBB#',
+    '#.PPPP.#.PPPPPPP.#B.....B#',
+    '#.P..P.#.P.WWW.P.#B.....B#',
+    '#.P..PPPPP.WWW.PPG......B#',
+    '#.P....#...RRR...#B.....B#',
+    '#.P.WW.#..P...P..#B.....B#',
+    '#.P.WW.#..P.T.P..#########',
+    '#.PPPP.####...####.......#',
+    '#....P............PPPPPP.#',
+    '#.T..PPPPPP.WWWWW.P....P.#',
+    '#.........P.WWWWW.P.T..P.#',
+    '#.#####...P.RRRRR.P....P.#',
+    '#.#...PPPPP.......PPPPPP.#',
+    '#.#..T.....#..T..........#',
+    '##########################'
+  ]);
+
+  // MAP 8: NETHER (×8) — Suspended Nether Fortress Bridges & Platforms over a Blazing Sea of Lava!
   const MAP_NETHER = makeMap([
     'WWWWWWWWWWWWWWWWWWWWWWWWWW',
     'WWWW#####WWWWWWWW#####WWWW',
@@ -253,7 +349,7 @@
     'WW#.......#WWWW#.......#WW',
     'WW#.PPPPP.RRRRRR.PPPPP.#WW',
     'WW#.P...P.#WWWW#.P...P.#WW',
-    'WW###.P.###WWWW###.G.###WW',
+    'WW###.P.###WWWW####G####WW',
     'WWWW#.P.#WWWWWWWW#BBBB#WWW',
     'WWWW#.P.RRRRRRRRRG....#WWW',
     'WWWW#...#WWWWWWWW#....#WWW',
@@ -262,7 +358,27 @@
     'WWWWWWWWWWWWWWWWWWWWWWWWWW'
   ]);
 
-  // MAP 5: THE END — Floating Endstone Islands in Purple Void linked by Narrow Obsidian Bridges + Boss Island
+  // MAP 9: GOLDEN SKY KINGDOM (×9) — Floating Cloud Marble Islands, North & South Sky Shrines & East Golden Citadel
+  const MAP_SKY = makeMap([
+    'WWWWWWWWWWWWWWWWWWWWWWWWWW',
+    'WWWWW..TTTTT..WWWWWWWWWWWW',
+    'WWWW..T..P..T..WWWW.######',
+    'WWWW....PPP....WWWW.#BBBB#',
+    'WWWWWWWWWWWRWWWWWWW.#B..B#',
+    'W..TTT...PPP...TTT..#B..B#',
+    'W.T...PPPPPPPPP...RRG...B#',
+    'W.T...P..T.T..P...RRG...B#',
+    'W.T...PPPPPPPPP...WW#B..B#',
+    'W..TTT...PPP...TTT..#B..B#',
+    'WWWWWWWWWWWRWWWWWWW.#BBBB#',
+    'WWWW....PPP....WWWW.######',
+    'WWWW..T..P..T..WWWWWWWWWWW',
+    'WWWWW..TTTTT..WWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWWWWWWWWWWWW'
+  ]);
+
+  // MAP 10: THE END (×10) — Floating Endstone Islands in Purple Void linked by Narrow Obsidian Bridges + Boss Island
   const MAP_END = makeMap([
     'WWWWWWWWWWWWWWWWWWWWWWWWWW',
     'WWWWWW.....WWWWWWWWWWWWWWW',
@@ -283,18 +399,25 @@
   ]);
 
   const BIOMES = [
+    // ==================== WORLD 1: TABLE ×1 ====================
     {
       id: 'village',
       index: 0,
+      stageNum: 1,
       name: 'القرية الخضراء',
-      tables: [1, 2],
-      tablesLabel: '×1, ×2',
+      tables: [1],
+      tablesLabel: '×1',
       icon: '🌲',
       color: '#22c55e',
       bgStage: 'linear-gradient(180deg, #38bdf8 0%, #7dd3fc 56%, #4ade80 56%, #15803d 100%)',
       particleColor: '#fef08a',
+      liquidType: 'water',
+      skyColors: [0x60a5fa, 0x0f172a],
+      isDark: false,
+      weatherType: 'motes',
+      weatherColor: 0xfef08a,
       guideName: 'القروي سالم',
-      guideGreeting: 'أهلاً بك في القرية الخضراء! اعبر الجسر الجنوبي لاستكشاف الغابة، ثم اصعد عبر الجسر الشمالي لقلعة الزومبي العملاق!',
+      guideGreeting: 'أهلاً بك في العالم 1 (جدول ×1)! اعبر الجسور في القرية الخضراء، واهزم الوحوش لتفتح قلعة الزومبي العملاق!',
       quest: {
         id: 'q_village',
         title: 'كنز القرية المفقود',
@@ -303,7 +426,7 @@
         rewardE: 15,
         rewardD: 2,
         rewardXp: 45,
-        rewardBlocks: { wood: 6, gold_block: 3, torch: 2 }
+        rewardBlocks: { wood: 6, gold_block: 2, torch: 2 }
       },
       requiredMobs: 3,
       heroSpawn: { x: 3.5, z: 7.5 },
@@ -320,17 +443,17 @@
         { id: 'v_m1', kind: 'slime',  name: 'سلايم البحيرة', x: 7,  y: 3,  hp: 2, rewardE: 8,  rewardD: 0 },
         { id: 'v_m2', kind: 'zombie', name: 'زومبي الجسر',   x: 17, y: 9,  hp: 2, rewardE: 10, rewardD: 1 },
         { id: 'v_m3', kind: 'slime',  name: 'سلايم الغابة',  x: 22, y: 10, hp: 2, rewardE: 10, rewardD: 1 },
-        { id: 'v_m4', kind: 'zombie', name: 'حارس القلعة',   x: 11, y: 11, hp: 3, rewardE: 12, rewardD: 1 }
+        { id: 'v_m4', kind: 'zombie', name: 'حارس القلعة',   x: 11, y: 11, hp: 2, rewardE: 12, rewardD: 1 }
       ],
       boss: {
         id: 'boss_village',
         kind: 'boss_zombie',
         name: 'الزومبي العملاق',
         x: 20, y: 4,
-        hp: 5,
-        rewardE: 30,
-        rewardD: 5,
-        victoryMsg: 'مذهل! لقد هزمت الزومبي العملاق وأتقنت جدولي 1 و 2! ادخل البوابة البنفسجية للصحراء الذهبية!'
+        hp: 4,
+        rewardE: 28,
+        rewardD: 4,
+        victoryMsg: 'مذهل! هزمت الزومبي العملاق وأتقنت جدول الضرب (×1)! ادخل البوابة إلى وادي أزهار الكرز (×2)!'
       },
       chests: [
         { id: 'v_c1', x: 6,  y: 13, rewardE: 12, rewardD: 1 },
@@ -340,20 +463,95 @@
         { id: 'v_o1', x: 2,  y: 6,  oreType: 'emerald', rewardE: 8, rewardD: 0 },
         { id: 'v_o2', x: 16, y: 14, oreType: 'diamond', rewardE: 4, rewardD: 2 }
       ],
-      buriedTreasure: { id: 'v_x1', x: 23, y: 8, rewardE: 18, rewardD: 3 }
+      buriedTreasure: { id: 'v_x1', x: 23, y: 8, rewardE: 18, rewardD: 2 }
     },
+
+    // ==================== WORLD 2: TABLE ×2 ====================
+    {
+      id: 'cherry',
+      index: 1,
+      stageNum: 2,
+      name: 'وادي أزهار الكرز',
+      tables: [2],
+      tablesLabel: '×2',
+      icon: '🌸',
+      color: '#f472b6',
+      bgStage: 'linear-gradient(180deg, #f472b6 0%, #fbcfe8 56%, #4ade80 56%, #16a34a 100%)',
+      particleColor: '#fbcfe8',
+      liquidType: 'water_cherry',
+      skyColors: [0xf9a8d4, 0x1e1b4b],
+      isDark: false,
+      weatherType: 'petals',
+      weatherColor: 0xf9a8d4,
+      guideName: 'الحكيمة ساكورا',
+      guideGreeting: 'مرحباً بك في وادي أزهار الكرز (جدول ×2)! اعبر الجسور نحو جزيرة البحيرة وتحدّى السلايم الإمبراطوري الوردي!',
+      quest: {
+        id: 'q_cherry',
+        title: 'أزهار الوادي الوردية',
+        desc: 'اهزم وحشين وافتح صندوق كنز في وادي أزهار الكرز!',
+        check: prog => prog.defeatedMobs.length >= 2 && prog.openedChests.length >= 1,
+        rewardE: 18,
+        rewardD: 2,
+        rewardXp: 52,
+        rewardBlocks: { flowers: 6, planks: 8, glass: 4 }
+      },
+      requiredMobs: 3,
+      heroSpawn: { x: 3.5, z: 6.5 },
+      guidePos: { x: 2.5, z: 3.5 },
+      shopPos: { x: 2.5, z: 9.5 },
+      portalPos: { x: 23.0, z: 5.5 },
+      torchCoords: [[4.5, 5.5], [4.5, 7.5], [9.5, 5.5], [14.5, 5.5], [14.5, 7.5]],
+      landmarks: [
+        { type: 'cherry_pagoda', x: 23.2, z: 13.8 },
+        { type: 'cherry_torii', x: 14.5, z: 4.0 }
+      ],
+      map: MAP_CHERRY,
+      mobs: [
+        { id: 'ch_m1', kind: 'slime_pink', name: 'سلايم الكرز',    x: 9,  y: 6,  hp: 2, rewardE: 10, rewardD: 1 },
+        { id: 'ch_m2', kind: 'skeleton',   name: 'هيكل البستان',   x: 14, y: 12, hp: 2, rewardE: 11, rewardD: 1 },
+        { id: 'ch_m3', kind: 'spider',     name: 'عنكبوت الأزهار', x: 20, y: 13, hp: 3, rewardE: 12, rewardD: 1 },
+        { id: 'ch_m4', kind: 'slime_pink', name: 'حارس المعبد',    x: 14, y: 6,  hp: 3, rewardE: 13, rewardD: 1 }
+      ],
+      boss: {
+        id: 'boss_cherry',
+        kind: 'boss_slime',
+        name: 'السلايم الإمبراطوري الوردي',
+        x: 20, y: 5,
+        hp: 5,
+        rewardE: 34,
+        rewardD: 5,
+        victoryMsg: 'رائع جداً! هزمت السلايم الإمبراطوري وأتقنت جدول الضرب (×2)! الصحراء الذهبية (×3) مفتوحة الآن!'
+      },
+      chests: [
+        { id: 'ch_c1', x: 9,  y: 4,  rewardE: 14, rewardD: 1 },
+        { id: 'ch_c2', x: 23, y: 13, rewardE: 16, rewardD: 2 }
+      ],
+      ores: [
+        { id: 'ch_o1', x: 2,  y: 13, oreType: 'emerald', rewardE: 9, rewardD: 1 },
+        { id: 'ch_o2', x: 18, y: 12, oreType: 'diamond', rewardE: 5, rewardD: 2 }
+      ],
+      buriedTreasure: { id: 'ch_x1', x: 23, y: 12, rewardE: 20, rewardD: 3 }
+    },
+
+    // ==================== WORLD 3: TABLE ×3 ====================
     {
       id: 'desert',
-      index: 1,
+      index: 2,
+      stageNum: 3,
       name: 'الصحراء الذهبية',
-      tables: [3, 4],
-      tablesLabel: '×3, ×4',
+      tables: [3],
+      tablesLabel: '×3',
       icon: '🏜️',
       color: '#eab308',
       bgStage: 'linear-gradient(180deg, #f59e0b 0%, #fde68a 56%, #d97706 56%, #92400e 100%)',
       particleColor: '#fde68a',
+      liquidType: 'water',
+      skyColors: [0xf59e0b, 0x1c1917],
+      isDark: false,
+      weatherType: 'sand',
+      weatherColor: 0xfde68a,
       guideName: 'الحكيم رمّال',
-      guideGreeting: 'مرحباً بك في واحة الصحراء! اعبر ممرات المعبد الفرعوني للوصول إلى الهرم الكبير في الجنوب الشرقي!',
+      guideGreeting: 'مرحباً بك في الصحراء الذهبية (جدول ×3)! اعبر ممرات المعبد الفرعوني للوصول إلى الهرم الكبير ومواجهة الهيكل الملكي!',
       quest: {
         id: 'q_desert',
         title: 'أسرار الهرم الذهبي',
@@ -386,10 +584,10 @@
         kind: 'boss_skeleton',
         name: 'الهيكل الملكي',
         x: 20, y: 12,
-        hp: 6,
-        rewardE: 40,
+        hp: 5,
+        rewardE: 38,
         rewardD: 6,
-        victoryMsg: 'بطل الصحراء! هزمت الهيكل الملكي وأبدعت في جدولي 3 و 4! الغابة الثلجية بانتظارك!'
+        victoryMsg: 'بطل الصحراء! هزمت الهيكل الملكي وأتقنت جدول الضرب (×3)! أدغال المعبد القديم (×4) بانتظارك!'
       },
       chests: [
         { id: 'd_c1', x: 2,  y: 13, rewardE: 16, rewardD: 2 },
@@ -401,26 +599,168 @@
       ],
       buriedTreasure: { id: 'd_x1', x: 23, y: 8, rewardE: 22, rewardD: 3 }
     },
+
+    // ==================== WORLD 4: TABLE ×4 ====================
+    {
+      id: 'jungle',
+      index: 3,
+      stageNum: 4,
+      name: 'أدغال المعبد القديم',
+      tables: [4],
+      tablesLabel: '×4',
+      icon: '🌴',
+      color: '#10b981',
+      bgStage: 'linear-gradient(180deg, #059669 0%, #34d399 56%, #065f46 56%, #064e3b 100%)',
+      particleColor: '#a7f3d0',
+      liquidType: 'water',
+      skyColors: [0x34d399, 0x064e3b],
+      isDark: false,
+      weatherType: 'fireflies',
+      weatherColor: 0xbef264,
+      guideName: 'المستكشف غابات',
+      guideGreeting: 'أنت في أعماق أدغال المعبد القديم (جدول ×4)! استكشف الآثار القديمة واعبر النهر لتحدّي عنكبوت الأدغال العملاق!',
+      quest: {
+        id: 'q_jungle',
+        title: 'آثار المعبد الأخضر',
+        desc: 'اهزم 3 وحوش وعدّن بلوكة جواهر في أدغال المعبد القديم!',
+        check: prog => prog.defeatedMobs.length >= 3 && prog.minedOres.length >= 1,
+        rewardE: 25,
+        rewardD: 3,
+        rewardXp: 68,
+        rewardBlocks: { wood: 8, tree_sapling: 4, gold_block: 4 }
+      },
+      requiredMobs: 3,
+      heroSpawn: { x: 3.5, z: 5.5 },
+      guidePos: { x: 3.5, z: 2.5 },
+      shopPos: { x: 6.5, z: 1.5 },
+      portalPos: { x: 23.0, z: 4.5 },
+      torchCoords: [[4.5, 4.5], [10.5, 4.5], [8.5, 10.5], [14.5, 4.5], [18.5, 11.5]],
+      landmarks: [
+        { type: 'jungle_temple', x: 23.2, z: 13.5 },
+        { type: 'jungle_totem', x: 10.5, z: 2.2 }
+      ],
+      map: MAP_JUNGLE,
+      mobs: [
+        { id: 'j_m1', kind: 'spider',   name: 'عنكبوت الآثار',  x: 8,  y: 5,  hp: 3, rewardE: 14, rewardD: 1 },
+        { id: 'j_m2', kind: 'zombie',   name: 'زومبي الطحالب',  x: 5,  y: 11, hp: 3, rewardE: 15, rewardD: 1 },
+        { id: 'j_m3', kind: 'creeper',  name: 'كريبر الكروم',   x: 18, y: 10, hp: 3, rewardE: 16, rewardD: 2 },
+        { id: 'j_m4', kind: 'skeleton', name: 'حارس المعبد',    x: 21, y: 13, hp: 3, rewardE: 17, rewardD: 2 }
+      ],
+      boss: {
+        id: 'boss_jungle',
+        kind: 'boss_spider',
+        name: 'عنكبوت الأدغال العملاق',
+        x: 20, y: 4,
+        hp: 6,
+        rewardE: 44,
+        rewardD: 7,
+        victoryMsg: 'شجاعة مذهلة! هزمت عنكبوت الأدغال العملاق وأتقنت جدول الضرب (×4)! مملكة أطلانتس المرجانية (×5) تفتح أبوابها!'
+      },
+      chests: [
+        { id: 'j_c1', x: 2,  y: 13, rewardE: 18, rewardD: 2 },
+        { id: 'j_c2', x: 23, y: 13, rewardE: 20, rewardD: 2 }
+      ],
+      ores: [
+        { id: 'j_o1', x: 11, y: 1,  oreType: 'emerald', rewardE: 11, rewardD: 1 },
+        { id: 'j_o2', x: 16, y: 14, oreType: 'diamond', rewardE: 7,  rewardD: 3 }
+      ],
+      buriedTreasure: { id: 'j_x1', x: 23, y: 9, rewardE: 24, rewardD: 3 }
+    },
+
+    // ==================== WORLD 5: TABLE ×5 ====================
+    {
+      id: 'ocean',
+      index: 4,
+      stageNum: 5,
+      name: 'مملكة أطلانتس المرجانية',
+      tables: [5],
+      tablesLabel: '×5',
+      icon: '🐠',
+      color: '#06b6d4',
+      bgStage: 'linear-gradient(180deg, #0284c7 0%, #22d3ee 56%, #0f766e 56%, #134e4a 100%)',
+      particleColor: '#67e8f9',
+      liquidType: 'water_ocean',
+      skyColors: [0x06b6d4, 0x082f49],
+      isDark: false,
+      weatherType: 'bubbles',
+      weatherColor: 0x67e8f9,
+      guideName: 'البحّار مرجان',
+      guideGreeting: 'أهلاً بك في مملكة أطلانتس المرجانية (جدول ×5)! اعبر الجسور فوق المحيط بين جزر المرجان لتحدّي الحارس الإمبراطوري للمحيط!',
+      quest: {
+        id: 'q_ocean',
+        title: 'لؤلؤة أطلانتس المضيئة',
+        desc: 'افتح صندوقي الكنز وعدّن بلوكة ألماس في جزر أطلانتس!',
+        check: prog => prog.openedChests.length >= 2 && prog.minedOres.length >= 1,
+        rewardE: 28,
+        rewardD: 4,
+        rewardXp: 72,
+        rewardBlocks: { diamond_block: 3, glass: 8, torch: 4 }
+      },
+      requiredMobs: 3,
+      heroSpawn: { x: 4.5, z: 4.5 },
+      guidePos: { x: 3.5, z: 2.5 },
+      shopPos: { x: 6.5, z: 6.5 },
+      portalPos: { x: 22.5, z: 12.5 },
+      torchCoords: [[4.5, 3.5], [12.5, 3.5], [18.5, 3.5], [5.5, 10.5], [15.5, 12.5]],
+      landmarks: [
+        { type: 'ocean_lighthouse', x: 2.2, z: 1.5 },
+        { type: 'ocean_monument', x: 23.0, z: 2.2 }
+      ],
+      map: MAP_OCEAN,
+      mobs: [
+        { id: 'o_m1', kind: 'guardian', name: 'حارس المرجان',   x: 18, y: 3,  hp: 3, rewardE: 15, rewardD: 1 },
+        { id: 'o_m2', kind: 'drowned',  name: 'غريق أطلانتس',   x: 22, y: 4,  hp: 3, rewardE: 16, rewardD: 2 },
+        { id: 'o_m3', kind: 'slime',    name: 'سلايم البحر',    x: 5,  y: 11, hp: 3, rewardE: 16, rewardD: 2 },
+        { id: 'o_m4', kind: 'guardian', name: 'حارس الجسر',     x: 7,  y: 12, hp: 3, rewardE: 18, rewardD: 2 }
+      ],
+      boss: {
+        id: 'boss_ocean',
+        kind: 'boss_guardian',
+        name: 'الحارس الإمبراطوري للمحيط',
+        x: 20, y: 12,
+        hp: 6,
+        rewardE: 48,
+        rewardD: 7,
+        victoryMsg: 'أنت سيّد البحار! هزمت الحارس الإمبراطوري وأتقنت جدول الضرب (×5)! أرخبيل الجليد والثلج (×6) ينتظرك!'
+      },
+      chests: [
+        { id: 'o_c1', x: 23, y: 6,  rewardE: 20, rewardD: 2 },
+        { id: 'o_c2', x: 3,  y: 13, rewardE: 22, rewardD: 3 }
+      ],
+      ores: [
+        { id: 'o_o1', x: 2,  y: 5,  oreType: 'emerald', rewardE: 12, rewardD: 1 },
+        { id: 'o_o2', x: 16, y: 6,  oreType: 'diamond', rewardE: 8,  rewardD: 3 }
+      ],
+      buriedTreasure: { id: 'o_x1', x: 6, y: 13, rewardE: 25, rewardD: 4 }
+    },
+
+    // ==================== WORLD 6: TABLE ×6 ====================
     {
       id: 'snow',
-      index: 2,
-      name: 'الغابة الثلجية',
-      tables: [5, 6],
-      tablesLabel: '×5, ×6',
+      index: 5,
+      stageNum: 6,
+      name: 'أرخبيل الجليد والثلج',
+      tables: [6],
+      tablesLabel: '×6',
       icon: '❄️',
       color: '#38bdf8',
       bgStage: 'linear-gradient(180deg, #1d4ed8 0%, #93c5fd 56%, #e2e8f0 56%, #94a3b8 100%)',
       particleColor: '#ffffff',
+      liquidType: 'water_ice',
+      skyColors: [0x93c5fd, 0x0f172a],
+      isDark: false,
+      weatherType: 'snow',
+      weatherColor: 0xffffff,
       guideName: 'المستكشف ثلجي',
-      guideGreeting: 'أنت الآن فوق أرخبيل الجزر المتجمدة! اعبر الجسور الجليدية بين الجزر الأربع واهزم الكريبر قبل دخول قلعة الجليد!',
+      guideGreeting: 'أنت فوق أرخبيل الجزر المتجمدة (جدول ×6)! اعبر الجسور الجليدية بين الجزر الأربع واهزم الكريبر قبل دخول قلعة الجليد!',
       quest: {
         id: 'q_snow',
         title: 'حماية الجزر الثلجية',
         desc: 'اهزم 3 وحوش وعدّن بلوكتي الجواهر في الجزر الثلجية!',
         check: prog => prog.defeatedMobs.length >= 3 && prog.minedOres.length >= 2,
-        rewardE: 28,
+        rewardE: 30,
         rewardD: 4,
-        rewardXp: 75,
+        rewardXp: 78,
         rewardBlocks: { diamond_block: 4, glass: 6, torch: 4 }
       },
       requiredMobs: 3,
@@ -431,12 +771,12 @@
       torchCoords: [[4.5, 4.5], [10.5, 4.5], [18.5, 4.5], [5.5, 10.5], [18.5, 9.5]],
       landmarks: [
         { type: 'snow_igloo', x: 3.0, z: 12.5 },
-        { type: 'snow_igloo', x: 22.0, z: 3.0 }
+        { type: 'ice_spire', x: 22.5, z: 2.8 }
       ],
       map: MAP_SNOW,
       mobs: [
-        { id: 's_m1', kind: 'creeper',  name: 'كريبر الجليد',   x: 18, y: 3,  hp: 3, rewardE: 15, rewardD: 1 },
-        { id: 's_m2', kind: 'skeleton', name: 'رامي الثلج',     x: 21, y: 5,  hp: 3, rewardE: 16, rewardD: 2 },
+        { id: 's_m1', kind: 'creeper',  name: 'كريبر الجليد',   x: 18, y: 3,  hp: 3, rewardE: 16, rewardD: 2 },
+        { id: 's_m2', kind: 'skeleton', name: 'رامي الثلج',     x: 21, y: 5,  hp: 3, rewardE: 17, rewardD: 2 },
         { id: 's_m3', kind: 'creeper',  name: 'كريبر الجزيرة',  x: 6,  y: 12, hp: 3, rewardE: 18, rewardD: 2 },
         { id: 's_m4', kind: 'creeper',  name: 'كريبر الجسر',    x: 8,  y: 11, hp: 4, rewardE: 20, rewardD: 2 }
       ],
@@ -446,9 +786,9 @@
         name: 'الكريبر العملاق المشحون',
         x: 20, y: 12,
         hp: 7,
-        rewardE: 50,
+        rewardE: 52,
         rewardD: 8,
-        victoryMsg: 'يا لها من شجاعة! أوقفت الكريبر العملاق وأتقنت جدولي 5 و 6! استعد لقلعة النيذر المعلّقة!'
+        victoryMsg: 'يا لها من شجاعة! أوقفت الكريبر العملاق وأتقنت جدول الضرب (×6)! كهوف الأميثيست السحرية (×7) تلمع أمامك!'
       },
       chests: [
         { id: 's_c1', x: 23, y: 5,  rewardE: 20, rewardD: 2 },
@@ -460,26 +800,101 @@
       ],
       buriedTreasure: { id: 's_x1', x: 7, y: 13, rewardE: 26, rewardD: 4 }
     },
+
+    // ==================== WORLD 7: TABLE ×7 ====================
+    {
+      id: 'crystal',
+      index: 6,
+      stageNum: 7,
+      name: 'كهوف الأميثيست السحرية',
+      tables: [7],
+      tablesLabel: '×7',
+      icon: '💎',
+      color: '#c084fc',
+      bgStage: 'linear-gradient(180deg, #1e1b4b 0%, #581c87 56%, #312e81 56%, #0f172a 100%)',
+      particleColor: '#e879f9',
+      liquidType: 'water_crystal',
+      skyColors: [0x1e1b4b, 0x1e1b4b],
+      isDark: true,
+      weatherType: 'sparkles',
+      weatherColor: 0xe879f9,
+      guideName: 'ساحر البلّور',
+      guideGreeting: 'مرحباً بك في كهوف الأميثيست السحرية (جدول ×7)! اعبر البحيرات المضيئة واهزم حراس الكريستال لمواجهة عملاق الكريستال المتوهج!',
+      quest: {
+        id: 'q_crystal',
+        title: 'سرّ البلّورة البنفسجية',
+        desc: 'عدّن بلوكتي الجواهر واهزم 3 وحوش في كهوف الأميثيست!',
+        check: prog => prog.minedOres.length >= 2 && prog.defeatedMobs.length >= 3,
+        rewardE: 34,
+        rewardD: 5,
+        rewardXp: 85,
+        rewardBlocks: { diamond_block: 5, gold_block: 4, torch: 4 }
+      },
+      requiredMobs: 3,
+      heroSpawn: { x: 3.5, z: 4.5 },
+      guidePos: { x: 2.5, z: 2.5 },
+      shopPos: { x: 2.5, z: 8.5 },
+      portalPos: { x: 23.5, z: 4.5 },
+      torchCoords: [[4.5, 4.5], [10.5, 4.5], [15.5, 4.5], [10.5, 10.5], [19.5, 10.5]],
+      landmarks: [
+        { type: 'crystal_geode', x: 12.5, z: 3.5 },
+        { type: 'crystal_arch', x: 16.0, z: 9.0 }
+      ],
+      map: MAP_CRYSTAL,
+      mobs: [
+        { id: 'cr_m1', kind: 'golem_mob', name: 'غولم الأميثيست', x: 12, y: 2,  hp: 4, rewardE: 18, rewardD: 2 },
+        { id: 'cr_m2', kind: 'spider',    name: 'عنكبوت الكهف',   x: 10, y: 10, hp: 3, rewardE: 18, rewardD: 2 },
+        { id: 'cr_m3', kind: 'enderman',  name: 'شبح البلّور',    x: 19, y: 9,  hp: 4, rewardE: 20, rewardD: 3 },
+        { id: 'cr_m4', kind: 'blaze',     name: 'شعلة الجيود',    x: 22, y: 13, hp: 4, rewardE: 22, rewardD: 3 }
+      ],
+      boss: {
+        id: 'boss_crystal',
+        kind: 'boss_golem',
+        name: 'عملاق الكريستال المتوهج',
+        x: 21, y: 3,
+        hp: 7,
+        rewardE: 58,
+        rewardD: 9,
+        victoryMsg: 'عبقرية لامعة كالألماس! هزمت عملاق الكريستال وأتقنت جدول الضرب (×7)! استعد لقلعة الحمم (×8)!'
+      },
+      chests: [
+        { id: 'cr_c1', x: 15, y: 6,  rewardE: 24, rewardD: 3 },
+        { id: 'cr_c2', x: 4,  y: 13, rewardE: 26, rewardD: 3 }
+      ],
+      ores: [
+        { id: 'cr_o1', x: 6,  y: 1,  oreType: 'emerald', rewardE: 14, rewardD: 2 },
+        { id: 'cr_o2', x: 24, y: 14, oreType: 'diamond', rewardE: 10, rewardD: 4 }
+      ],
+      buriedTreasure: { id: 'cr_x1', x: 23, y: 8, rewardE: 28, rewardD: 4 }
+    },
+
+    // ==================== WORLD 8: TABLE ×8 ====================
     {
       id: 'nether',
-      index: 3,
-      name: 'كهوف الحمم (النيذر)',
-      tables: [7, 8],
-      tablesLabel: '×7, ×8',
+      index: 7,
+      stageNum: 8,
+      name: 'قلعة الحمم (النيذر)',
+      tables: [8],
+      tablesLabel: '×8',
       icon: '🔥',
       color: '#f97316',
       bgStage: 'linear-gradient(180deg, #450a0a 0%, #991b1b 56%, #7c2d12 56%, #431407 100%)',
       particleColor: '#fb923c',
+      liquidType: 'lava',
+      skyColors: [0x450a0a, 0x450a0a],
+      isDark: true,
+      weatherType: 'embers',
+      weatherColor: 0xf97316,
       guideName: 'الحارس الناري',
-      guideGreeting: 'أنت فوق جسور قلعة النيذر المعلّقة فوق الحمم! تنقّل بحذر بين الجسور الحجرية وتحدّى ملك اللهب في البرج الجنوبي!',
+      guideGreeting: 'أنت فوق جسور قلعة النيذر المعلّقة فوق الحمم (جدول ×8)! تنقّل بحذر بين الجسور الحجرية وتحدّى ملك اللهب في البرج الجنوبي!',
       quest: {
         id: 'q_nether',
         title: 'جامع ألماس النيذر',
         desc: 'عدّن بلوكتي الألماس وافتح صندوقي الكنز في قلعة النيذر!',
         check: prog => prog.minedOres.length >= 2 && prog.openedChests.length >= 2,
-        rewardE: 35,
-        rewardD: 5,
-        rewardXp: 90,
+        rewardE: 38,
+        rewardD: 6,
+        rewardXp: 95,
         rewardBlocks: { diamond_block: 5, gold_block: 5, torch: 4 }
       },
       requiredMobs: 3,
@@ -494,10 +909,10 @@
       ],
       map: MAP_NETHER,
       mobs: [
-        { id: 'n_m1', kind: 'blaze',   name: 'بليز الجسر',   x: 6,  y: 3,  hp: 3, rewardE: 18, rewardD: 2 },
-        { id: 'n_m2', kind: 'creeper', name: 'كريبر الحمم',  x: 19, y: 3,  hp: 4, rewardE: 20, rewardD: 2 },
-        { id: 'n_m3', kind: 'blaze',   name: 'حارس القلعة',  x: 19, y: 7,  hp: 4, rewardE: 22, rewardD: 3 },
-        { id: 'n_m4', kind: 'blaze',   name: 'شعلة الجنوب',  x: 6,  y: 11, hp: 4, rewardE: 24, rewardD: 3 }
+        { id: 'n_m1', kind: 'blaze',   name: 'بليز الجسر',   x: 6,  y: 3,  hp: 4, rewardE: 20, rewardD: 2 },
+        { id: 'n_m2', kind: 'creeper', name: 'كريبر الحمم',  x: 19, y: 3,  hp: 4, rewardE: 22, rewardD: 2 },
+        { id: 'n_m3', kind: 'blaze',   name: 'حارس القلعة',  x: 19, y: 7,  hp: 4, rewardE: 24, rewardD: 3 },
+        { id: 'n_m4', kind: 'blaze',   name: 'شعلة الجنوب',  x: 6,  y: 11, hp: 4, rewardE: 25, rewardD: 3 }
       ],
       boss: {
         id: 'boss_nether',
@@ -505,40 +920,115 @@
         name: 'ملك اللهب (بليز لورد)',
         x: 18, y: 11,
         hp: 8,
-        rewardE: 65,
-        rewardD: 10,
-        victoryMsg: 'أنت أسطورة! هزمت ملك اللهب وسيطرت على أصعب جدولين (7 و 8)! جزيرة التنين الطائرة مفتوحة الآن!'
+        rewardE: 68,
+        rewardD: 11,
+        victoryMsg: 'أنت أسطورة النار! هزمت ملك اللهب وسيطرت على جدول الضرب (×8)! حلّق الآن نحو مملكة السحاب الذهبية (×9)!'
       },
       chests: [
-        { id: 'n_c1', x: 5,  y: 2,  rewardE: 24, rewardD: 3 },
+        { id: 'n_c1', x: 5,  y: 2,  rewardE: 26, rewardD: 3 },
         { id: 'n_c2', x: 21, y: 6,  rewardE: 28, rewardD: 4 }
       ],
       ores: [
-        { id: 'n_o1', x: 20, y: 2,  oreType: 'diamond', rewardE: 10, rewardD: 3 },
+        { id: 'n_o1', x: 20, y: 2,  oreType: 'diamond', rewardE: 12, rewardD: 3 },
         { id: 'n_o2', x: 5,  y: 12, oreType: 'diamond', rewardE: 12, rewardD: 4 }
       ],
-      buriedTreasure: { id: 'n_x1', x: 9, y: 8, rewardE: 30, rewardD: 5 }
+      buriedTreasure: { id: 'n_x1', x: 9, y: 8, rewardE: 32, rewardD: 5 }
     },
+
+    // ==================== WORLD 9: TABLE ×9 ====================
+    {
+      id: 'sky',
+      index: 8,
+      stageNum: 9,
+      name: 'مملكة السحاب الذهبية',
+      tables: [9],
+      tablesLabel: '×9',
+      icon: '☁️',
+      color: '#fbbf24',
+      bgStage: 'linear-gradient(180deg, #0ea5e9 0%, #bae6fd 56%, #fef08a 56%, #d97706 100%)',
+      particleColor: '#fef08a',
+      liquidType: 'water_sky',
+      skyColors: [0x38bdf8, 0x1e3a8a],
+      isDark: false,
+      weatherType: 'stars',
+      weatherColor: 0xfde047,
+      guideName: 'حارس الغيوم',
+      guideGreeting: 'حلّقت فوق الغيوم إلى مملكة السحاب الذهبية (جدول ×9)! اعبر الجسور الذهبية بين الجزر الطائرة وتحدّى فارس السحاب الذهبي!',
+      quest: {
+        id: 'q_sky',
+        title: 'نجوم المملكة السماوية',
+        desc: 'افتح صندوقي الكنز واهزم 3 وحوش فوق جزر السحاب الذهبية!',
+        check: prog => prog.openedChests.length >= 2 && prog.defeatedMobs.length >= 3,
+        rewardE: 44,
+        rewardD: 7,
+        rewardXp: 110,
+        rewardBlocks: { gold_block: 8, diamond_block: 5, trophy: 1 }
+      },
+      requiredMobs: 3,
+      heroSpawn: { x: 5.5, z: 7.5 },
+      guidePos: { x: 4.5, z: 6.5 },
+      shopPos: { x: 4.5, z: 8.5 },
+      portalPos: { x: 23.5, z: 7.5 },
+      torchCoords: [[6.5, 6.5], [10.5, 4.5], [10.5, 10.5], [17.5, 6.5], [17.5, 7.5]],
+      landmarks: [
+        { type: 'sky_temple', x: 9.5, z: 1.5 },
+        { type: 'sky_obelisk', x: 9.5, z: 13.5 }
+      ],
+      map: MAP_SKY,
+      mobs: [
+        { id: 'sk_m1', kind: 'guardian', name: 'حارس الغيم',     x: 9,  y: 2,  hp: 4, rewardE: 22, rewardD: 3 },
+        { id: 'sk_m2', kind: 'skeleton', name: 'فارس الشمس',     x: 14, y: 6,  hp: 4, rewardE: 24, rewardD: 3 },
+        { id: 'sk_m3', kind: 'blaze',    name: 'شهاب السماء',    x: 14, y: 8,  hp: 4, rewardE: 25, rewardD: 3 },
+        { id: 'sk_m4', kind: 'enderman', name: 'حارس النجوم',    x: 9,  y: 12, hp: 5, rewardE: 27, rewardD: 4 }
+      ],
+      boss: {
+        id: 'boss_sky',
+        kind: 'boss_knight',
+        name: 'فارس السحاب الذهبي',
+        x: 22, y: 6,
+        hp: 9,
+        rewardE: 80,
+        rewardD: 14,
+        victoryMsg: 'انتصار سماوي مذهل! هزمت فارس السحاب الذهبي وأتقنت جدول الضرب (×9)! البوابة الأخيرة إلى جزيرة التنين (×10) مفتوحة الآن!'
+      },
+      chests: [
+        { id: 'sk_c1', x: 7,  y: 3,  rewardE: 28, rewardD: 4 },
+        { id: 'sk_c2', x: 7,  y: 11, rewardE: 32, rewardD: 4 }
+      ],
+      ores: [
+        { id: 'sk_o1', x: 13, y: 3,  oreType: 'diamond', rewardE: 14, rewardD: 4 },
+        { id: 'sk_o2', x: 13, y: 11, oreType: 'diamond', rewardE: 14, rewardD: 5 }
+      ],
+      buriedTreasure: { id: 'sk_x1', x: 16, y: 8, rewardE: 34, rewardD: 5 }
+    },
+
+    // ==================== WORLD 10: TABLE ×10 ====================
     {
       id: 'end',
-      index: 4,
+      index: 9,
+      stageNum: 10,
       name: 'جزيرة التنين (النهاية)',
-      tables: [9, 10],
-      tablesLabel: '×9, ×10',
+      tables: [10],
+      tablesLabel: '×10',
       icon: '🐉',
       color: '#a855f7',
       bgStage: 'linear-gradient(180deg, #090714 0%, #3b0764 56%, #4c1d95 56%, #1e1b4b 100%)',
       particleColor: '#e879f9',
+      liquidType: 'void',
+      skyColors: [0x090714, 0x090714],
+      isDark: true,
+      weatherType: 'void_sparks',
+      weatherColor: 0xc084fc,
       guideName: 'حكيم النهاية',
-      guideGreeting: 'أنت فوق الجزر الطائرة في فضاء النهاية! استكشف الجزيرة الشمالية والجنوبية، ثم اعبر الجسر الأرجواني لجزيرة تنين الإندر!',
+      guideGreeting: 'وصلت إلى العالم العاشر والأخير: جزيرة التنين (جدول ×10)! اعبر الجسر الأرجواني في فضاء النهاية لمواجهة تنين الإندر العظيم!',
       quest: {
         id: 'q_end',
         title: 'حارس النهاية',
         desc: 'اهزم كل الوحوش الأربعة في جزر النهاية الطائرة!',
         check: prog => prog.defeatedMobs.length >= 4,
-        rewardE: 50,
-        rewardD: 8,
-        rewardXp: 120,
+        rewardE: 55,
+        rewardD: 10,
+        rewardXp: 140,
         rewardBlocks: { diamond_block: 8, trophy: 2, gold_block: 6 }
       },
       requiredMobs: 3,
@@ -555,10 +1045,10 @@
       ],
       map: MAP_END,
       mobs: [
-        { id: 'e_m1', kind: 'enderman', name: 'إندرمان الشمال', x: 8,  y: 2,  hp: 4, rewardE: 22, rewardD: 3 },
-        { id: 'e_m2', kind: 'enderman', name: 'حارس الجسر',     x: 11, y: 6,  hp: 4, rewardE: 25, rewardD: 3 },
-        { id: 'e_m3', kind: 'blaze',    name: 'نجم الفضاء',     x: 10, y: 8,  hp: 4, rewardE: 26, rewardD: 3 },
-        { id: 'e_m4', kind: 'enderman', name: 'إندرمان الجنوب', x: 7,  y: 13, hp: 5, rewardE: 28, rewardD: 4 }
+        { id: 'e_m1', kind: 'enderman', name: 'إندرمان الشمال', x: 8,  y: 2,  hp: 4, rewardE: 24, rewardD: 3 },
+        { id: 'e_m2', kind: 'enderman', name: 'حارس الجسر',     x: 11, y: 6,  hp: 4, rewardE: 26, rewardD: 3 },
+        { id: 'e_m3', kind: 'blaze',    name: 'نجم الفضاء',     x: 10, y: 8,  hp: 5, rewardE: 28, rewardD: 4 },
+        { id: 'e_m4', kind: 'enderman', name: 'إندرمان الجنوب', x: 7,  y: 13, hp: 5, rewardE: 30, rewardD: 4 }
       ],
       boss: {
         id: 'boss_end',
@@ -566,19 +1056,19 @@
         name: 'تنين الإندر العظيم',
         x: 20, y: 7,
         hp: 10,
-        rewardE: 100,
-        rewardD: 20,
-        victoryMsg: '🏆 مبروك يا بطل الأبطال! لقد هزمت تنين الإندر العظيم وربحت التنين الصغير كمرافق لك وأصبحت سيّد جداول الضرب!'
+        rewardE: 120,
+        rewardD: 25,
+        victoryMsg: '🏆 مبروك يا بطل الأبطال! هزمت تنين الإندر العظيم وأتممت كل العوالم العشرة (×1 إلى ×10) وربحت التنين الصغير كمرافق لك!'
       },
       chests: [
-        { id: 'e_c1', x: 7,  y: 1,  rewardE: 30, rewardD: 4 },
-        { id: 'e_c2', x: 7,  y: 14, rewardE: 35, rewardD: 5 }
+        { id: 'e_c1', x: 7,  y: 1,  rewardE: 32, rewardD: 4 },
+        { id: 'e_c2', x: 7,  y: 14, rewardE: 36, rewardD: 5 }
       ],
       ores: [
-        { id: 'e_o1', x: 2,  y: 7,  oreType: 'diamond', rewardE: 14, rewardD: 4 },
-        { id: 'e_o2', x: 11, y: 4,  oreType: 'diamond', rewardE: 14, rewardD: 5 }
+        { id: 'e_o1', x: 2,  y: 7,  oreType: 'diamond', rewardE: 15, rewardD: 4 },
+        { id: 'e_o2', x: 11, y: 4,  oreType: 'diamond', rewardE: 16, rewardD: 5 }
       ],
-      buriedTreasure: { id: 'e_x1', x: 11, y: 10, rewardE: 36, rewardD: 6 }
+      buriedTreasure: { id: 'e_x1', x: 11, y: 10, rewardE: 40, rewardD: 6 }
     }
   ];
 
@@ -667,6 +1157,23 @@
       merged.activePet = parsed.activePet || 'wolf';
       merged.dugTreasures = Array.isArray(parsed.dugTreasures) ? parsed.dugTreasures : [];
       merged.blueprintStagesClaimed = Array.isArray(parsed.blueprintStagesClaimed) ? parsed.blueprintStagesClaimed : [];
+      // Migrate older 5-world saves cleanly so intermediate new worlds up to highest unlocked are accessible
+      if (!Array.isArray(merged.unlockedBiomes) || merged.unlockedBiomes.length === 0) {
+        merged.unlockedBiomes = ['village'];
+      }
+      let maxUnlockedIdx = 0;
+      merged.unlockedBiomes.forEach(bid => {
+        const idx = BIOMES.findIndex(b => b.id === bid);
+        if (idx > maxUnlockedIdx) maxUnlockedIdx = idx;
+      });
+      for (let i = 0; i <= maxUnlockedIdx; i++) {
+        if (!merged.unlockedBiomes.includes(BIOMES[i].id)) {
+          merged.unlockedBiomes.push(BIOMES[i].id);
+        }
+      }
+      if (!BIOMES.some(b => b.id === merged.currentBiomeId)) {
+        merged.currentBiomeId = 'village';
+      }
       return merged;
     } catch {
       return null;
@@ -755,6 +1262,7 @@
     return newlyUnlocked;
   }
 
+  let lastGeneratedKey = '';
   function generateQuestion(tables, state, forceWeakOnly = false) {
     let a, b;
 
@@ -767,19 +1275,26 @@
       }
     });
 
-    if (weakPool.length > 0 && (forceWeakOnly || Math.random() < 0.3)) {
-      const pick = weakPool[Math.floor(Math.random() * weakPool.length)];
-      a = pick.a;
-      b = pick.b;
-    } else {
-      const t = tables[Math.floor(Math.random() * tables.length)];
-      const other = 1 + Math.floor(Math.random() * 10);
-      if (Math.random() < 0.5) {
-        a = t;
-        b = other;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      if (weakPool.length > 0 && (forceWeakOnly || Math.random() < 0.3)) {
+        const pick = weakPool[Math.floor(Math.random() * weakPool.length)];
+        a = pick.a;
+        b = pick.b;
       } else {
-        a = other;
-        b = t;
+        const t = tables[Math.floor(Math.random() * tables.length)];
+        const other = 1 + Math.floor(Math.random() * 10);
+        if (Math.random() < 0.5) {
+          a = t;
+          b = other;
+        } else {
+          a = other;
+          b = t;
+        }
+      }
+      const key = `${a}x${b}`;
+      if (key !== lastGeneratedKey) {
+        lastGeneratedKey = key;
+        break;
       }
     }
 

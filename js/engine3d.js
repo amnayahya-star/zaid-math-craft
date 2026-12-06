@@ -47,6 +47,7 @@
   let ambushCreeper = null;
   let ambushCooldown = 20;
   let particles = [];
+  let ambientParticles = [];
   let magneticDrops = [];
   let targetRing = null;
   let clickMarker = null;
@@ -157,6 +158,7 @@
     gateCoords = [];
     landmarkMeshes = [];
     particles = [];
+    ambientParticles = [];
     magneticDrops = [];
 
     // Build 3D Voxel Terrain!
@@ -169,8 +171,9 @@
     const pathMat = M.getBlockMaterial(`path_${biome.id}`);
     const wallMat = M.getBlockMaterial(`wall_${biome.id}`);
     const bossMat = M.getBlockMaterial('boss_floor');
-    const bridgeMat = M.getBlockMaterial('bridge');
-    const waterMat = M.getBlockMaterial(biome.id === 'nether' ? 'lava' : biome.id === 'end' ? 'void' : 'water');
+    const themedBridges = ['cherry', 'jungle', 'ocean', 'snow', 'crystal', 'nether', 'sky', 'end'];
+    const bridgeMat = M.getBlockMaterial(themedBridges.includes(biome.id) ? `bridge_${biome.id}` : 'bridge');
+    const waterMat = M.getBlockMaterial(biome.liquidType || (biome.id === 'nether' ? 'lava' : biome.id === 'end' ? 'void' : 'water'));
     const gateMat = M.getBlockMaterial('gate');
 
     for (let tz = 0; tz < MAP_H; tz++) {
@@ -428,6 +431,29 @@
         worldGroup.add(tm);
         traps.push({ px: tx, pz: tz, phase: i * 1.4, active: false, mesh: tm });
       }
+    }
+
+    // Spawn 3D Ambient Weather / Atmosphere Particles unique to this World!
+    const wType = biome.weatherType || 'motes';
+    const wCol = biome.weatherColor || 0xfef08a;
+    const isFlatPetal = wType === 'petals';
+    const ambGeom = isFlatPetal
+      ? new THREE.BoxGeometry(0.16, 0.04, 0.12)
+      : new THREE.BoxGeometry(0.11, 0.11, 0.11);
+    const ambMat = new THREE.MeshBasicMaterial({ color: wCol, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 36; i++) {
+      const pm = new THREE.Mesh(ambGeom, ambMat);
+      const px = Math.random() * MAP_W;
+      const py = 0.5 + Math.random() * 6.5;
+      const pz = Math.random() * MAP_H;
+      pm.position.set(px, py, pz);
+      worldGroup.add(pm);
+      ambientParticles.push({
+        mesh: pm,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.5 + Math.random() * 0.9,
+        wType
+      });
     }
 
     CraftMath.Audio.startMusic('explore');
@@ -848,7 +874,7 @@
 
   function updateLighting(time) {
     if (!biome) return;
-    const isDarkBiome = biome.id === 'nether' || biome.id === 'end';
+    const isDarkBiome = !!biome.isDark || biome.id === 'nether' || biome.id === 'end' || biome.id === 'crystal';
     let nightFactor = 0;
     if (!isDarkBiome) {
       if (dayTime >= 0.5 && dayTime < 0.65) nightFactor = (dayTime - 0.5) / 0.15;
@@ -856,14 +882,7 @@
       else if (dayTime >= 0.88) nightFactor = (1 - dayTime) / 0.12;
     }
 
-    const skyColors = {
-      village: [0x60a5fa, 0x0f172a],
-      desert:  [0xf59e0b, 0x1c1917],
-      snow:    [0x93c5fd, 0x0f172a],
-      nether:  [0x450a0a, 0x450a0a],
-      end:     [0x090714, 0x090714]
-    };
-    const [dayHex, nightHex] = skyColors[biome.id] || skyColors.village;
+    const [dayHex, nightHex] = biome.skyColors || [0x60a5fa, 0x0f172a];
     const sky = new THREE.Color(dayHex).lerp(new THREE.Color(nightHex), nightFactor);
     scene.background = sky;
     scene.fog.color.copy(sky);
@@ -992,7 +1011,13 @@
         hero.vy = 0;
         hero.onGround = false;
         clickTarget = null;
-        const msg = biome.id === 'nether' ? t('toast_fall_lava') : biome.id === 'end' ? t('toast_fall_void') : t('toast_fall_water');
+        const msg = biome.id === 'nether'
+          ? t('toast_fall_lava')
+          : biome.id === 'end'
+            ? t('toast_fall_void')
+            : biome.id === 'sky'
+              ? t('toast_fall_clouds')
+              : t('toast_fall_water');
         damageHeroInWorld(msg);
       }
       updateLighting(time);
@@ -1072,7 +1097,15 @@
       heroFalling = true;
       fallTimer = 0.55;
       CraftMath.Audio.fallSplash();
-      const splashCol = biome.id === 'nether' ? 0xf97316 : biome.id === 'end' ? 0xa855f7 : 0x38bdf8;
+      const splashCol = biome.id === 'nether'
+        ? 0xf97316
+        : biome.id === 'end'
+          ? 0xa855f7
+          : biome.id === 'sky'
+            ? 0xf8fafc
+            : biome.id === 'crystal'
+              ? 0xe879f9
+              : 0x38bdf8;
       spawnBurst3D(hero.x, 0.1, hero.z, splashCol, 18);
       return;
     } else if (underCh && underCh !== 'W' && hero.onGround) {
@@ -1203,8 +1236,14 @@
       if (Math.abs(m.vx) > 0.05 || Math.abs(m.vz) > 0.05) {
         m.mesh.rotation.y = Math.atan2(m.vx, m.vz);
       }
-      if (m.mesh.userData.anim && m.mesh.userData.anim.spinGroup) {
-        m.mesh.userData.anim.spinGroup.rotation.y = time * 0.004;
+      if (m.mesh.userData.anim) {
+        if (m.mesh.userData.anim.spinGroup) {
+          m.mesh.userData.anim.spinGroup.rotation.y = time * 0.004;
+        }
+        if (m.mesh.userData.anim.hoverBody) {
+          const baseY = m.mesh.userData.anim.hoverBaseY !== undefined ? m.mesh.userData.anim.hoverBaseY : 0.85;
+          m.mesh.userData.anim.hoverBody.position.y = baseY + Math.sin(time * 0.005 + m.homeX) * 0.16;
+        }
       }
       if (Math.hypot(hero.x - m.px, hero.z - m.pz) < 0.65) {
         triggerInteract({ kind: 'mob', obj: m, px: m.px, pz: m.pz });
@@ -1327,7 +1366,10 @@
       const ba = boss.mesh.userData.anim;
       if (ba) {
         if (ba.spinGroup) ba.spinGroup.rotation.y = time * 0.005;
-        if (ba.hoverBody) ba.hoverBody.position.y = 1.4 + Math.sin(time * 0.004) * 0.25;
+        if (ba.hoverBody) {
+          const baseY = ba.hoverBaseY !== undefined ? ba.hoverBaseY : 1.4;
+          ba.hoverBody.position.y = baseY + Math.sin(time * 0.004) * 0.22;
+        }
         if (ba.wingL && ba.wingR) {
           const fl = Math.sin(time * 0.009) * 0.48;
           ba.wingL.rotation.z = fl;
@@ -1345,10 +1387,50 @@
     }
     landmarkMeshes.forEach(lm => {
       if (lm.userData.crystal) {
+        const baseY = lm.userData.crystalBaseY || 5.05;
         lm.userData.crystal.rotation.y = time * 0.0025;
-        lm.userData.crystal.position.y = 5.05 + Math.sin(time * 0.005) * 0.22;
+        lm.userData.crystal.position.y = baseY + Math.sin(time * 0.005) * 0.22;
       }
     });
+
+    // Animate 3D Ambient Weather / Atmosphere Particles!
+    for (let i = 0; i < ambientParticles.length; i++) {
+      const ap = ambientParticles[i];
+      const m = ap.mesh;
+      const wt = ap.wType;
+      if (wt === 'petals' || wt === 'snow') {
+        m.position.y -= dt * (wt === 'snow' ? 1.5 : 0.9) * ap.speed;
+        m.position.x += Math.sin(time * 0.002 + ap.phase) * dt * 0.85;
+        m.position.z += Math.cos(time * 0.0018 + ap.phase) * dt * 0.55;
+        m.rotation.x += dt * 1.4;
+        m.rotation.y += dt * 1.8;
+        if (m.position.y < 0.2) {
+          m.position.y = 6.5 + Math.random() * 1.5;
+          m.position.x = Math.random() * MAP_W;
+          m.position.z = Math.random() * MAP_H;
+        }
+      } else if (wt === 'embers' || wt === 'bubbles' || wt === 'void_sparks') {
+        m.position.y += dt * (wt === 'bubbles' ? 1.2 : 1.0) * ap.speed;
+        m.position.x += Math.sin(time * 0.003 + ap.phase) * dt * 0.45;
+        m.rotation.y += dt * 2.0;
+        if (m.position.y > 7.2) {
+          m.position.y = 0.25;
+          m.position.x = Math.random() * MAP_W;
+          m.position.z = Math.random() * MAP_H;
+        }
+      } else if (wt === 'sand') {
+        m.position.x += dt * 2.2 * ap.speed;
+        m.position.y += Math.sin(time * 0.004 + ap.phase) * dt * 0.25;
+        if (m.position.x > MAP_W) m.position.x = 0.2;
+      } else {
+        // Fireflies, crystal sparkles, sky stars, sun motes — gentle bobbing & twinkling!
+        m.position.y += Math.sin(time * 0.003 + ap.phase) * dt * 0.5;
+        m.position.x += Math.cos(time * 0.002 + ap.phase) * dt * 0.35;
+        m.rotation.y += dt * 1.6;
+        const sc = 0.75 + Math.sin(time * 0.006 + ap.phase) * 0.35;
+        m.scale.setScalar(sc);
+      }
+    }
 
     // Parachute Airdrop spawner & bobbing (dynamically picks walkable tile in current biome!)
     if (airdrop) {
@@ -1478,7 +1560,19 @@
     for (let y = 0; y < MAP_H; y++) {
       for (let x = 0; x < MAP_W; x++) {
         const c = biome.map[y][x];
-        if (c === 'W') miniCtx.fillStyle = biome.id === 'nether' ? '#ea580c' : '#2563eb';
+        if (c === 'W') {
+          miniCtx.fillStyle = biome.id === 'nether'
+            ? '#ea580c'
+            : biome.id === 'end'
+              ? '#1e1b4b'
+              : biome.id === 'sky'
+                ? '#bae6fd'
+                : biome.id === 'crystal'
+                  ? '#7e22ce'
+                  : biome.id === 'cherry'
+                    ? '#14b8a6'
+                    : '#2563eb';
+        }
         else if (c === '#' || c === 'T') miniCtx.fillStyle = '#334155';
         else if (c === 'G' && !gateUnlocked) miniCtx.fillStyle = '#ef4444';
         else if (c === 'R' || c === 'P') miniCtx.fillStyle = '#a16207';
